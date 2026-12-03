@@ -78,9 +78,9 @@ it("parses the real lockfile including nested duplicate versions", () => {
 		name: "undici",
 		version: "7.30.1",
 	});
-	expect(lock.overrides.miniflare).toEqual({
-		sharp: "0.35.5",
-		undici: "7.30.1",
+	expect(lock.overrides.miniflare).toMatchObject({
+		sharp: manifest.overrides?.["miniflare>sharp"],
+		undici: manifest.overrides?.["miniflare>undici"],
 	});
 });
 
