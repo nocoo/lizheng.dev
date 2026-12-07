@@ -280,13 +280,33 @@ export function parseVersion(version: string): number[] {
 	);
 }
 
+function splitPackageSegments(key: string): string[] {
+	const raw = key.split("/");
+	const segments: string[] = [];
+	for (let index = 0; index < raw.length; index += 1) {
+		const part = raw[index] as string;
+		if (part.startsWith("@") && index + 1 < raw.length) {
+			segments.push(`${part}/${raw[index + 1] as string}`);
+			index += 1;
+		} else {
+			segments.push(part);
+		}
+	}
+	return segments;
+}
+
 function edgeVersion(
 	lock: Lockfile,
 	parentKey: string,
 	dependency: string,
 ): string | undefined {
-	const nested = lock.entries.get(`${parentKey}/${dependency}`);
-	if (nested) return nested.version;
+	const segments = splitPackageSegments(parentKey);
+	for (let length = segments.length; length > 0; length -= 1) {
+		const candidate = lock.entries.get(
+			`${segments.slice(0, length).join("/")}/${dependency}`,
+		);
+		if (candidate) return candidate.version;
+	}
 	return lock.entries.get(dependency)?.version;
 }
 
