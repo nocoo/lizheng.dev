@@ -72,7 +72,7 @@ it("parses the real lockfile including nested duplicate versions", () => {
 	expect(lock.workspace.dependencies?.react).toBe("19.3.1");
 	expect(lock.nameVersions.get("react")).toEqual(new Set(["19.3.1"]));
 	expect(lock.nameVersions.get("undici")).toEqual(
-		new Set(["8.12.3", "7.30.1"]),
+		new Set(["8.12.3", "7.30.1", "7.30.2"]),
 	);
 	expect(lock.entries.get("miniflare/undici")).toMatchObject({
 		name: "undici",
@@ -230,6 +230,42 @@ it("accepts the nested resolution the lockfile records", () => {
 			at("node_modules/consumer", "consumer", "1.0.0"),
 			at("node_modules/consumer/node_modules/child", "child", "1.0.0"),
 			at("node_modules/child", "child", "2.0.0"),
+		]),
+	).toEqual([]);
+});
+
+it("resolves nested dependencies from ancestor scopes before root", () => {
+	const lock = lockFrom(
+		new Map<string, Entry>([
+			[
+				"@scope/parent",
+				{
+					dependencies: { mid: "1.0.0", leaf: "2.0.0" },
+					name: "@scope/parent",
+					version: "1.0.0",
+				},
+			],
+			[
+				"@scope/parent/mid",
+				{
+					dependencies: { leaf: "2.0.0" },
+					name: "mid",
+					version: "1.0.0",
+				},
+			],
+			[
+				"@scope/parent/leaf",
+				{ dependencies: {}, name: "leaf", version: "2.0.0" },
+			],
+			["leaf", { dependencies: {}, name: "leaf", version: "1.0.0" }],
+		]),
+	);
+	expect(
+		auditInstalled({}, lock, [
+			at("node_modules/@scope/parent", "@scope/parent", "1.0.0"),
+			at("node_modules/@scope/parent/node_modules/mid", "mid", "1.0.0"),
+			at("node_modules/@scope/parent/node_modules/leaf", "leaf", "2.0.0"),
+			at("node_modules/leaf", "leaf", "1.0.0"),
 		]),
 	).toEqual([]);
 });
