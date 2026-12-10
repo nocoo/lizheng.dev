@@ -28,11 +28,26 @@ function SurfaceLinks({ content }: { content: PageContent }) {
 
 export function SurfaceHeader({ content }: { content: PageContent }) {
 	return (
-		<header className="site-header">
-			<div className="site-header-inner">
-				<Brand locale={content.locale} />
-				<SurfaceLinks content={content} />
-				<Preferences locale={content.locale} />
+		<header className="site-header" data-site-header>
+			<div className="site-header-bar">
+				<div className="site-header-inner">
+					<Brand locale={content.locale} />
+					<div
+						className="site-header-nav-backdrop"
+						data-nav-backdrop
+						data-open="false"
+						aria-hidden="true"
+					/>
+					<div
+						id="mobile-nav-drawer"
+						className="site-header-nav-drawer"
+						data-nav-drawer
+						data-open="false"
+					>
+						<SurfaceLinks content={content} />
+					</div>
+					<Preferences locale={content.locale} />
+				</div>
 			</div>
 		</header>
 	);
@@ -48,18 +63,19 @@ function LocationSignature() {
 }
 
 export function SurfaceFooter({ content }: { content: PageContent }) {
-	const compact = content.surface === "landing";
+	const fullCopyright = content.meta.copyright.replace("{year}", content.year);
+	const shortCopyright = `© ${content.year} Zheng Li.`;
 	return (
-		<footer className={`site-footer${compact ? " site-footer-compact" : ""}`}>
+		<footer className="site-footer">
 			<div className="site-footer-inner">
 				<div className="site-footer-body">
 					<div className="site-footer-identity">
 						<Brand locale={content.locale} />
 						<p lang="en">
-							{content.meta.copyright.replace("{year}", content.year)}
+							<span className="footer-copyright-full">{fullCopyright}</span>
+							<span className="footer-copyright-short">{shortCopyright}</span>
 						</p>
 					</div>
-					{compact && <LocationSignature />}
 					<nav
 						className="public-formats"
 						aria-label={
@@ -75,20 +91,18 @@ export function SurfaceFooter({ content }: { content: PageContent }) {
 					</nav>
 				</div>
 			</div>
-			{!compact && (
-				<div className="site-footer-bottom">
-					<div className="site-footer-inner">
-						<LocationSignature />
-						<span className="footer-curiosity" lang="en">
-							BUILT WITH CURIOSITY.
-						</span>
-						<a href="#main">
-							{content.locale === "zh" ? "返回顶部" : "Back to top"}
-							<span aria-hidden="true">↑</span>
-						</a>
-					</div>
+			<div className="site-footer-bottom">
+				<div className="site-footer-inner">
+					<LocationSignature />
+					<span className="footer-curiosity" lang="en">
+						BUILT WITH CURIOSITY.
+					</span>
+					<a href="#main">
+						{content.locale === "zh" ? "返回顶部" : "Back to top"}
+						<span aria-hidden="true">↑</span>
+					</a>
 				</div>
-			)}
+			</div>
 		</footer>
 	);
 }

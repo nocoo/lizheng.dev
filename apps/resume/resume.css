@@ -348,6 +348,9 @@ html[lang="zh-CN"] .resume-layout {
 	padding-bottom: 56px;
 	scroll-margin-top: 32px;
 }
+.resume-section:last-child {
+	padding-bottom: 0;
+}
 .section-heading {
 	display: flex;
 	gap: 12px;
@@ -537,7 +540,7 @@ html[lang="zh-CN"] .identity-row h1 {
 	}
 	.portrait-frame {
 		width: 108px;
-		margin: 4px 8px 0 0;
+		margin: 4px 14px 0 0;
 		padding: 5px;
 	}
 	.portrait-frame .resume-keepsake {

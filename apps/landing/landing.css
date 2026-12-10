@@ -93,7 +93,7 @@ body::before {
 }
 .landing-main {
 	max-width: var(--site-layout-max);
-	min-height: calc(100svh - var(--site-topbar-offset) - 85px);
+	min-height: calc(100svh - var(--site-topbar-offset) - 224px);
 	margin: 0 auto;
 	display: grid;
 	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);

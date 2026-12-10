@@ -40,13 +40,19 @@ for (const surface of ["resume", "landing"] as const) {
 				0,
 			);
 			await expect(page.locator(".site-version")).toHaveCount(0);
-			await expect(page.locator(".site-footer-identity p")).toHaveText(
+			await expect(page.locator(".footer-copyright-full")).toHaveText(
 				"\u00a9 2026 Zheng Li. All rights reserved.",
+			);
+			await expect(page.locator(".footer-copyright-short")).toHaveText(
+				"\u00a9 2026 Zheng Li.",
+			);
+			await expect(page.locator(".footer-curiosity")).toHaveText(
+				"BUILT WITH CURIOSITY.",
 			);
 			await expect(
 				page.locator(`.site-header [data-surface-link="${surface}"]`),
 			).toHaveAttribute("aria-current", "true");
-			await expect(links.last()).toHaveAttribute("href", "https://hexly.ai");
+			await expect(links.last()).toHaveAttribute("href", "https://hexly.ai/");
 
 			if (surface === "resume") {
 				await expect(page.locator(".resume-section")).toHaveCount(6);
@@ -88,6 +94,32 @@ test("theme toggle switches light and dark and persists across reload", async ({
 	await expect(html).toHaveAttribute("data-theme", "light");
 	await toggle.click();
 	await expect(html).toHaveAttribute("data-theme", "dark");
+});
+
+test("mobile header drawer opens, exposes all surfaces, and closes on Escape", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto(`${origin("landing")}/zh/`);
+	const toggle = page.locator("[data-menu-toggle]");
+	const drawer = page.locator("[data-nav-drawer]");
+	await expect(toggle).toBeVisible();
+	await expect(drawer).toBeHidden();
+	await toggle.click();
+	await expect(toggle).toHaveAttribute("aria-expanded", "true");
+	await expect(drawer).toBeVisible();
+	await expect(drawer.locator(".surface-links a")).toHaveText([
+		"主页",
+		"博客",
+		"简历",
+		"作品集",
+	]);
+	await page.keyboard.press("Escape");
+	await expect(toggle).toHaveAttribute("aria-expanded", "false");
+	await expect(drawer).toBeHidden();
+	await expect(toggle).toBeFocused();
+	await expect(page.locator(".footer-copyright-short")).toBeVisible();
+	await expect(page.locator(".footer-curiosity")).toBeVisible();
 });
 
 test("no-JS mode preserves navigation, locale links and system theme", async ({

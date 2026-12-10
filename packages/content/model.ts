@@ -32,7 +32,7 @@ interface ContentMeta {
 	location?: string;
 }
 interface ContentData {
-	origins?: Record<Surface, string> & { blog?: string };
+	origins?: Record<Surface, string> & { blog?: string; portfolio?: string };
 	year: string;
 	locale: Locale;
 	meta: ContentMeta;

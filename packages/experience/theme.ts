@@ -38,6 +38,55 @@ function savedTheme(): ThemePreference {
 	}
 }
 
+function setupHeaderMenu() {
+	const header = document.querySelector<HTMLElement>("[data-site-header]");
+	const toggle =
+		document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+	const drawer = document.querySelector<HTMLElement>("[data-nav-drawer]");
+	const backdrop = document.querySelector<HTMLElement>("[data-nav-backdrop]");
+	if (!header || !toggle || !drawer) return () => {};
+
+	let open = false;
+	const setOpen = (next: boolean) => {
+		if (open === next) return;
+		open = next;
+		const value = String(open);
+		toggle.setAttribute("aria-expanded", value);
+		drawer.dataset.open = value;
+		if (backdrop) backdrop.dataset.open = value;
+	};
+	const onToggle = () => setOpen(!open);
+	const onBackdrop = () => setOpen(false);
+	const onKey = (event: KeyboardEvent) => {
+		if (!open || event.key !== "Escape") return;
+		setOpen(false);
+		toggle.focus();
+	};
+	const onPointer = (event: Event) => {
+		if (!open) return;
+		const target = event.target;
+		if (target instanceof Node && header.contains(target)) return;
+		setOpen(false);
+	};
+	const desktop = window.matchMedia("(min-width: 1001px)");
+	const onResize = () => {
+		if (desktop.matches) setOpen(false);
+	};
+
+	toggle.addEventListener("click", onToggle);
+	backdrop?.addEventListener("click", onBackdrop);
+	document.addEventListener("keydown", onKey);
+	document.addEventListener("pointerdown", onPointer);
+	desktop.addEventListener("change", onResize);
+	return () => {
+		toggle.removeEventListener("click", onToggle);
+		backdrop?.removeEventListener("click", onBackdrop);
+		document.removeEventListener("keydown", onKey);
+		document.removeEventListener("pointerdown", onPointer);
+		desktop.removeEventListener("change", onResize);
+	};
+}
+
 export function setupPreferences() {
 	const system = window.matchMedia("(prefers-color-scheme: dark)");
 	const buttons = document.querySelectorAll<HTMLButtonElement>(
@@ -84,8 +133,10 @@ export function setupPreferences() {
 	apply();
 	for (const button of buttons) button.addEventListener("click", toggle);
 	system.addEventListener("change", followSystem);
+	const cleanupMenu = setupHeaderMenu();
 	return () => {
 		for (const button of buttons) button.removeEventListener("click", toggle);
 		system.removeEventListener("change", followSystem);
+		cleanupMenu();
 	};
 }

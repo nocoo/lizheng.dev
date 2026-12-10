@@ -5,6 +5,7 @@ import { themeLabel } from "./theme";
 export function Preferences({ locale }: { locale: Locale }) {
 	const other = locale === "en" ? "zh" : "en";
 	const languageLabel = locale === "zh" ? "切换为英文" : "Switch to Chinese";
+	const menuLabel = locale === "zh" ? "导航菜单" : "Navigation menu";
 	return (
 		<div className="preferences">
 			<nav
@@ -33,6 +34,18 @@ export function Preferences({ locale }: { locale: Locale }) {
 			>
 				<Icon name="sun" className="theme-sun" />
 				<Icon name="moon" className="theme-moon" />
+			</button>
+			<button
+				type="button"
+				className="icon-toggle menu-toggle"
+				data-menu-toggle
+				aria-expanded="false"
+				aria-controls="mobile-nav-drawer"
+				aria-label={menuLabel}
+				title={menuLabel}
+			>
+				<Icon name="menu" className="menu-icon-bars" />
+				<Icon name="close" className="menu-icon-close" />
 			</button>
 		</div>
 	);

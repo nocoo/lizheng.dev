@@ -25,7 +25,11 @@ export function surfaceLinks(
 			name: names[2],
 			href: `${origins?.resume ?? "https://lizheng.dev"}/${locale}/`,
 		},
-		{ id: "portfolio", name: names[3], href: "https://hexly.ai" },
+		{
+			id: "portfolio",
+			name: names[3],
+			href: `${origins?.portfolio ?? "https://hexly.ai"}/`,
+		},
 	].map((link) => ({
 		...link,
 		href: link.id === surface ? `/${locale}/` : link.href,

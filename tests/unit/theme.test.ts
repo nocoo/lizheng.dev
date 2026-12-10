@@ -188,3 +188,89 @@ it("bootstraps automatic mode even when reading storage is denied", () => {
 	expect(root.dataset.themePreference).toBe("system");
 	expect(root.dataset.theme).toBe("light");
 });
+
+it("manages the mobile header drawer via toggle, backdrop, Escape, outside pointer, and desktop resize", () => {
+	let desktopMatches = false;
+	let desktopChange: (() => void) | undefined;
+	vi.stubGlobal("matchMedia", (query: string) => {
+		if (query.includes("min-width")) {
+			return {
+				get matches() {
+					return desktopMatches;
+				},
+				addEventListener: (_: string, callback: () => void) => {
+					desktopChange = callback;
+				},
+				removeEventListener: remove,
+			};
+		}
+		return {
+			get matches() {
+				return matches;
+			},
+			addEventListener: (_: string, callback: () => void) => {
+				change = callback;
+			},
+			removeEventListener: remove,
+		};
+	});
+	document.body.innerHTML = `
+		<header data-site-header>
+			<div data-nav-backdrop data-open="false"></div>
+			<div data-nav-drawer data-open="false"><a href="/en/">Play</a></div>
+			<button data-theme-toggle data-theme-locale="en"></button>
+			<button data-menu-toggle aria-expanded="false"></button>
+		</header>
+		<main id="outside"></main>
+	`;
+	const toggle = document.querySelector(
+		"[data-menu-toggle]",
+	) as HTMLButtonElement;
+	const drawer = document.querySelector("[data-nav-drawer]") as HTMLElement;
+	const backdrop = document.querySelector("[data-nav-backdrop]") as HTMLElement;
+	const outside = document.getElementById("outside") as HTMLElement;
+	const cleanup = setupPreferences();
+
+	document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+	document.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+	expect(drawer.dataset.open).toBe("false");
+
+	toggle.click();
+	expect(toggle.getAttribute("aria-expanded")).toBe("true");
+	expect(drawer.dataset.open).toBe("true");
+	expect(backdrop.dataset.open).toBe("true");
+
+	document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
+	drawer.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+	expect(drawer.dataset.open).toBe("true");
+
+	outside.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+	expect(drawer.dataset.open).toBe("false");
+	expect(backdrop.dataset.open).toBe("false");
+
+	toggle.click();
+	backdrop.click();
+	expect(drawer.dataset.open).toBe("false");
+
+	toggle.click();
+	document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+	expect(drawer.dataset.open).toBe("false");
+	expect(document.activeElement).toBe(toggle);
+
+	toggle.click();
+	desktopChange?.();
+	expect(drawer.dataset.open).toBe("true");
+	desktopMatches = true;
+	desktopChange?.();
+	expect(drawer.dataset.open).toBe("false");
+
+	backdrop.remove();
+	toggle.click();
+	expect(drawer.dataset.open).toBe("true");
+	toggle.click();
+	expect(drawer.dataset.open).toBe("false");
+
+	cleanup();
+	toggle.click();
+	expect(drawer.dataset.open).toBe("false");
+});
