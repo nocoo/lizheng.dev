@@ -13,7 +13,8 @@ if (process.env.REUSE_DIST === "1") {
 			"REUSE_DIST=1 requires a built dist/ or .cloudflare/output/v1/workers/default/assets/ directory",
 		);
 } else {
-	const build = Bun.spawn(["bun", "run", "build"], {
+	// Build static assets into dist/ without cf build so pre-push L3 can run cf build concurrently.
+	const build = Bun.spawn(["bun", "scripts/build.tsx"], {
 		stdout: "inherit",
 		stderr: "inherit",
 	});
