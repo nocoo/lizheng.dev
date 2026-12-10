@@ -6,7 +6,7 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": ["**", "!!**/dist", "!!docs", "!!worker-configuration.d.ts"]
+		"includes": ["**", "!!**/dist", "!!docs", "!!.cloudflare"]
 	},
 	"formatter": {
 		"enabled": true,

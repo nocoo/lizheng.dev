@@ -8,11 +8,11 @@
 	"L1": { "status": "impl" },
 	"L2": {
 		"status": "na",
-		"reason": "No workerd or vitest-pool-workers suite; Worker behaviour is covered by L1 units and L3 integration against a real wrangler build"
+		"reason": "No workerd or vitest-pool-workers suite; Worker behaviour is covered by L1 units and L3 integration against a real cf Build Output v1 artifact"
 	},
 	"L3": {
 		"status": "impl",
-		"reason": "tests/http runs the real wrangler artifact on Miniflare and asserts the full route and host matrix"
+		"reason": "tests/http runs the real cf Build Output v1 artifact on Miniflare and asserts the full route and host matrix"
 	},
 	"L4": {
 		"status": "impl",
@@ -20,7 +20,7 @@
 	},
 	"P1": {
 		"status": "impl",
-		"reason": "check:budgets, wrangler dry-run bundle, and release-artifact.tgz pack/unpack verification"
+		"reason": "check:budgets and cf deploy --prebuilt --dry-run verification"
 	},
 	"Z1": { "status": "impl" }
 }

@@ -126,7 +126,7 @@ case "$1" in
       test:http|check:budgets) echo "run $2" >> "$FIXTURE_INVOCATIONS" ;;
     esac
     if should_fail "isolation" && [ "$2" = "test:http" ]; then exec "$REAL_BUN" "$FIXTURE_ISOLATION"; fi
-    for gate in lint typecheck types:check check:deps check:docs check:workflows test:coverage build test:http check:budgets; do
+    for gate in lint typecheck cf:typegen check:deps check:docs check:workflows test:coverage build test:http check:budgets; do
       if should_fail "$gate" && [ "$2" = "$gate" ]; then exit 1; fi
     done
     exec "$REAL_BUN" "$@"
@@ -166,7 +166,7 @@ exec "$REAL_${scanner === "gitleaks" ? "GITLEAKS" : "OSV"}" "$@"
 		"gitleaks",
 		"lint",
 		"typecheck",
-		"types:check",
+		"cf:typegen",
 		"check:deps",
 		"check:docs",
 		"check:workflows",
@@ -211,15 +211,19 @@ exec "$REAL_${scanner === "gitleaks" ? "GITLEAKS" : "OSV"}" "$@"
 		join(root, "isolation.ts"),
 		`
 import { readFileSync } from "node:fs";
+import cloudflareConfig from ${JSON.stringify(resolve("cloudflare.config.ts"))};
 import { assertIsolation } from ${JSON.stringify(resolve("packages/quality/isolation.ts"))};
 
-const config = ${await readFile("wrangler.test.jsonc", "utf8")};
+const resolved = typeof cloudflareConfig === "function"
+  ? cloudflareConfig({ mode: "l2", isPreview: false })
+  : cloudflareConfig;
+const config = { ...resolved.worker };
 let failGate = "";
 try {
   failGate = readFileSync(process.env.FIXTURE_FAIL_GATE, "utf8").trim();
 } catch {}
 if (failGate === "isolation") config.name = "lizheng-dev";
-assertIsolation(config, "l2", 17046);
+assertIsolation(config, "l2", 17046, ".test-dist/l2");
 `,
 	);
 	const remote = join(remoteRoot, "remote.git");

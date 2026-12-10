@@ -35,10 +35,10 @@ jobs:
       runtime-version: "1.4.0"
       node-version: "26.12.1"
       install-policy: blocked
-      artifact-name: worker-${{ github.sha }}
-      artifact-path: "."
-      artifact-unpack-command: bash scripts/unpack-release.sh
-      deploy-script: ./node_modules/.bin/wrangler deployments list && bun scripts/deploy-production.ts
+      deploy-cli: cf
+      cf-version: "1.0.0"
+      artifact-name: cf-output-${{ github.sha }}
+      artifact-path: .cloudflare/output
       environment: production
       concurrency-group: deploy-lizheng-dev-production
       timeout-minutes: 15

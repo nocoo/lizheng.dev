@@ -1,43 +1,61 @@
+export interface IsolatedWorkerConfig {
+	name?: string;
+	domains?: unknown;
+	triggers?: unknown;
+	routes?: unknown;
+	accountId?: unknown;
+	account_id?: unknown;
+	compatibilityDate?: string;
+	compatibilityFlags?: string[];
+	assets?: {
+		htmlHandling?: string;
+		notFoundHandling?: string;
+		runWorkerFirst?: boolean;
+	};
+	env?: Record<string, { type?: string; value?: string }>;
+	[key: string]: unknown;
+}
+
+const ALLOWED_TEST_BINDING_TYPES = new Set(["text", "assets"]);
+
 export function assertIsolation(
 	value: unknown,
 	layer: string,
 	port: number,
+	assetsDirectory: string,
 ): void {
-	const config = value as {
-		name?: string;
-		routes?: unknown;
-		account_id?: unknown;
-		vars?: Record<string, string>;
-		assets?: { directory?: string };
-		env?: Record<string, unknown>;
-		[key: string]: unknown;
-	};
+	const config = value as IsolatedWorkerConfig | undefined;
 	if (layer !== "l2" && layer !== "l3") throw new Error("Unknown test layer");
 	if (port !== (layer === "l2" ? 17046 : 27046))
 		throw new Error("Unreserved test port");
-	const target = layer === "l3" ? (config.env?.l3 as typeof config) : config;
-	for (const item of [config, target]) {
-		if (!item?.name?.endsWith("-test"))
-			throw new Error("Test Worker must have a -test name");
-		for (const forbidden of [
-			"routes",
-			"account_id",
-			"d1_databases",
-			"kv_namespaces",
-			"r2_buckets",
-			"services",
-			"durable_objects",
-			"queues",
-		])
-			if (forbidden in item)
-				throw new Error(`Forbidden test binding: ${forbidden}`);
-		if (
-			item.vars?.ENVIRONMENT !== "test" ||
-			item.vars.LANDING_HOST !== "landing.lizheng-test.localhost"
-		)
-			throw new Error("Invalid test host mapping");
+	if (!config?.name?.endsWith("-test"))
+		throw new Error("Test Worker must have a -test name");
+	for (const forbidden of [
+		"domains",
+		"triggers",
+		"routes",
+		"accountId",
+		"account_id",
+		"d1_databases",
+		"kv_namespaces",
+		"r2_buckets",
+		"services",
+		"durable_objects",
+		"queues",
+	]) {
+		if (forbidden in config && config[forbidden] !== undefined)
+			throw new Error(`Forbidden test binding: ${forbidden}`);
 	}
-	if (target.assets?.directory !== `.test-dist/${layer}`)
+	for (const [key, binding] of Object.entries(config.env ?? {})) {
+		if (!binding?.type || !ALLOWED_TEST_BINDING_TYPES.has(binding.type))
+			throw new Error(`Forbidden test binding: ${key}`);
+	}
+	if (
+		config.env?.ENVIRONMENT?.value !== "test" ||
+		config.env.LANDING_HOST?.value !== "landing.lizheng-test.localhost"
+	)
+		throw new Error("Invalid test host mapping");
+	if (assetsDirectory !== `.test-dist/${layer}`)
 		throw new Error("Test assets must be physically isolated");
 }
 export function assertLocalRequest(url: string): void {

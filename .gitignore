@@ -22,8 +22,8 @@ coverage/
 .design-dist/
 .design-review/
 
-# wrangler files
-.wrangler
+# Cloudflare CLI & local env
+.cloudflare/
 .dev.vars*
 !.dev.vars.example
 .env*
@@ -34,6 +34,3 @@ coverage/
 .test-results/
 playwright-report/
 *.tmp/
-
-.release-worker/
-release-artifact.tgz

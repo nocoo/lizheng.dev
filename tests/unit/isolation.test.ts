@@ -1,20 +1,35 @@
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import cloudflareConfig from "../../cloudflare.config";
 import {
 	assertIsolation,
 	assertLocalRequest,
 } from "../../packages/quality/isolation";
 
-const config = JSON.parse(readFileSync("wrangler.test.jsonc", "utf8"));
+const resolveLayer = (mode: "l2" | "l3") =>
+	(typeof cloudflareConfig === "function"
+		? cloudflareConfig({ mode, isPreview: false })
+		: cloudflareConfig
+	).worker;
+
+const l2Config = resolveLayer("l2");
+const l3Config = resolveLayer("l3");
+
 it("accepts only reserved layers and isolated config", () => {
-	assertIsolation(config, "l2", 17046);
-	assertIsolation(config, "l3", 27046);
-	expect(() => assertIsolation(config, "dev", 7046)).toThrow(/layer/);
-	expect(() => assertIsolation(config, "l2", 7046)).toThrow(/port/);
+	assertIsolation(l2Config, "l2", 17046, ".test-dist/l2");
+	assertIsolation(l3Config, "l3", 27046, ".test-dist/l3");
+	expect(() => assertIsolation(l2Config, "dev", 7046, ".test-dist/l2")).toThrow(
+		/layer/,
+	);
+	expect(() => assertIsolation(l2Config, "l2", 7046, ".test-dist/l2")).toThrow(
+		/port/,
+	);
 });
 it("fails closed on each production binding", () => {
 	for (const field of [
+		"domains",
+		"triggers",
 		"routes",
+		"accountId",
 		"account_id",
 		"d1_databases",
 		"kv_namespaces",
@@ -24,32 +39,49 @@ it("fails closed on each production binding", () => {
 		"queues",
 	]) {
 		expect(() =>
-			assertIsolation({ ...config, [field]: [] }, "l2", 17046),
+			assertIsolation(
+				{ ...l2Config, [field]: [] },
+				"l2",
+				17046,
+				".test-dist/l2",
+			),
 		).toThrow(/binding/);
 	}
+	expect(() =>
+		assertIsolation(
+			{
+				...l2Config,
+				env: {
+					...l2Config.env,
+					DB: { type: "d1" },
+				},
+			},
+			"l2",
+			17046,
+			".test-dist/l2",
+		),
+	).toThrow(/binding/);
 });
-it("rejects production names, hosts, assets and missing nested config", () => {
+it("rejects production names, hosts, and non-isolated assets", () => {
 	for (const name of [undefined, "lizheng-dev"])
-		expect(() => assertIsolation({ ...config, name }, "l2", 17046)).toThrow(
-			/name/,
-		);
-	for (const vars of [
+		expect(() =>
+			assertIsolation({ ...l2Config, name }, "l2", 17046, ".test-dist/l2"),
+		).toThrow(/name/);
+	for (const env of [
 		undefined,
 		{},
-		{ ENVIRONMENT: "production" },
-		{ ENVIRONMENT: "test", LANDING_HOST: "lizheng.me" },
+		{ ENVIRONMENT: { type: "text", value: "production" } },
+		{
+			ENVIRONMENT: { type: "text", value: "test" },
+			LANDING_HOST: { type: "text", value: "lizheng.me" },
+		},
 	])
-		expect(() => assertIsolation({ ...config, vars }, "l2", 17046)).toThrow(
-			/mapping/,
-		);
-	for (const assets of [undefined, { directory: "dist" }])
-		expect(() => assertIsolation({ ...config, assets }, "l2", 17046)).toThrow(
-			/isolated/,
-		);
-	for (const env of [undefined, {}])
-		expect(() => assertIsolation({ ...config, env }, "l3", 27046)).toThrow(
-			/name/,
-		);
+		expect(() =>
+			assertIsolation({ ...l2Config, env }, "l2", 17046, ".test-dist/l2"),
+		).toThrow(/mapping/);
+	expect(() => assertIsolation(l2Config, "l2", 17046, "dist")).toThrow(
+		/isolated/,
+	);
 });
 it("blocks all test traffic outside the reserved loopback origins", () => {
 	for (const url of [

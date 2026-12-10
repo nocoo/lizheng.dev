@@ -8,7 +8,7 @@ const config: KnipConfig = {
 		"worker/index.ts",
 		"scripts/*.{ts,tsx}",
 		"tests/**/*.{test,spec}.{ts,tsx}",
-		"*.config.ts",
+		"*.config.{ts,mts}",
 	],
 	project: [
 		"apps/**/*.{ts,tsx,css}",
@@ -16,7 +16,7 @@ const config: KnipConfig = {
 		"worker/**/*.ts",
 		"scripts/*.{ts,tsx}",
 		"tests/**/*.{ts,tsx}",
-		"*.ts",
+		"*.{ts,mts}",
 	],
 	compilers: {
 		css: (source) =>

@@ -25,7 +25,7 @@
 		"*.js",
 		"*.ts",
 		"*.jsonc",
-		"worker-configuration.d.ts"
+		".cloudflare/types/index.d.ts"
 	],
 	"exclude": ["node_modules", "dist"]
 }

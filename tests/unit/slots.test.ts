@@ -30,7 +30,7 @@ it("parses the committed declaration and keeps na reasons", () => {
 		readFileSync(".github/slot-status.json", "utf8"),
 	);
 	expect(declarations.L2.status).toBe("na");
-	expect(declarations.L2.reason).toContain("wrangler");
+	expect(declarations.L2.reason).toContain("cf Build Output v1");
 	expect(declarations.P1.status).toBe("impl");
 	expect(declarations.L4.status).toBe("impl");
 	expect(declarations.Z1.status).toBe("impl");

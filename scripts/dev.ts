@@ -62,7 +62,7 @@ const vite = await createViteServer({
 				"**/.design-dist/**",
 				"**/.design-review/**",
 				"**/coverage/**",
-				"**/.release-worker/**",
+				"**/.cloudflare/**",
 			],
 		},
 		fs: {

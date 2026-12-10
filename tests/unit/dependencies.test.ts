@@ -72,7 +72,7 @@ it("parses the real lockfile including nested duplicate versions", () => {
 	expect(lock.workspace.dependencies?.react).toBe("19.3.1");
 	expect(lock.nameVersions.get("react")).toEqual(new Set(["19.3.1"]));
 	expect(lock.nameVersions.get("undici")).toEqual(
-		new Set(["8.12.3", "7.30.1", "7.30.2"]),
+		new Set(["8.12.3", "7.30.1"]),
 	);
 	expect(lock.entries.get("miniflare/undici")).toMatchObject({
 		name: "undici",

@@ -157,9 +157,12 @@ it("gates unified deploy on quality and main push with mandatory verify", () => 
 	expect(deploy?.uses).toBe(
 		`nocoo/base-ci/.github/workflows/deploy-worker.yml@${BASE_CI_SHA}`,
 	);
+	expect(deploy?.with?.["deploy-cli"]).toBe("cf");
+	expect(deploy?.with?.["cf-version"]).toBe("1.0.0");
 	expect(deploy?.with?.["artifact-name"]).toMatch(
-		/^worker-\$\{\{ github\.sha \}\}$/,
+		/^cf-output-\$\{\{ github\.sha \}\}$/,
 	);
+	expect(deploy?.with?.["artifact-path"]).toBe(".cloudflare/output");
 	expect(deploy?.with?.["verify-command"]).toBe(
 		"bun scripts/verify-production.ts",
 	);

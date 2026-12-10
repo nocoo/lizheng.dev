@@ -1,25 +1,30 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { cp, mkdtemp, rm } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
-import { assertIsolation } from "../packages/quality/isolation";
-import config from "../wrangler.test.jsonc";
+import {
+	assertIsolation,
+	type IsolatedWorkerConfig,
+} from "../packages/quality/isolation";
 
 const layer = process.argv[2];
 if (layer !== "l2" && layer !== "l3") throw new Error("Expected l2 or l3");
 const port = layer === "l2" ? 17046 : 27046;
-assertIsolation(config, layer, port);
-await new Promise<void>((resolve, reject) => {
+const distTarget = `.test-dist/${layer}`;
+await new Promise<void>((done, fail) => {
 	const probe = createServer();
-	probe.once("error", reject);
-	probe.listen(port, "127.0.0.1", () => probe.close(() => resolve()));
+	probe.once("error", fail);
+	probe.listen(port, "127.0.0.1", () => probe.close(() => done()));
 });
-async function run(command: string, args: string[]) {
+async function run(command: string, args: string[], env?: NodeJS.ProcessEnv) {
 	await new Promise<void>((done, fail) => {
-		const child = spawn(command, args, { stdio: "inherit" });
+		const child = spawn(command, args, {
+			stdio: "inherit",
+			env: env ? { ...process.env, ...env } : process.env,
+		});
 		child.once("error", fail);
 		child.once("exit", (code, signal) => {
 			if (code === 0) done();
@@ -30,61 +35,66 @@ async function run(command: string, args: string[]) {
 console.info(
 	`Starting isolated ${layer} runtime with Node ${process.versions.node}`,
 );
-const distTarget = `.test-dist/${layer}`;
+const cfOutputDir = ".cloudflare/output/v1/workers/default";
 if (process.env.REUSE_DIST === "1") {
-	if (!existsSync("dist/_sites"))
-		throw new Error("REUSE_DIST=1 requires a built dist/ directory");
+	const sourceAssets = existsSync("dist/_sites")
+		? "dist"
+		: existsSync(`${cfOutputDir}/assets/_sites`)
+			? `${cfOutputDir}/assets`
+			: undefined;
+	if (!sourceAssets)
+		throw new Error(
+			"REUSE_DIST=1 requires a built dist/ or .cloudflare/output/v1/workers/default/assets/ directory",
+		);
 	await rm(distTarget, { recursive: true, force: true });
-	await cp("dist", distTarget, { recursive: true });
+	await cp(sourceAssets, distTarget, { recursive: true });
 } else {
 	await run("bun", ["scripts/build.tsx", distTarget]);
 }
-const configuration = [
-	"--config",
-	"wrangler.test.jsonc",
-	"--env",
-	layer === "l3" ? "l3" : "",
-];
 const bundleDirectory = `.test-dist/${layer}-worker`;
-process.env.WRANGLER_SEND_METRICS = "false";
-process.env.WRANGLER_LOG_PATH = resolve(`.test-results/${layer}-wrangler.log`);
-// Exercise a fixed Worker artifact, as production does. An esbuild watch
-// process must not rebuild or terminate the server during browser assertions.
-await run(process.execPath, [
-	resolve("node_modules/wrangler/bin/wrangler.js"),
-	"deploy",
-	...configuration,
-	"--dry-run",
-	"--outdir",
-	bundleDirectory,
-]);
+// Exercise a fixed Build Output v1 Worker artifact, as production does.
+await run(resolve("node_modules/.bin/cf"), ["build", "--mode", layer], {
+	CF_ASSETS_DIR: distTarget,
+});
+await rm(bundleDirectory, { recursive: true, force: true });
+await cp(cfOutputDir, bundleDirectory, { recursive: true });
+const workerConfig = JSON.parse(
+	await readFile(join(bundleDirectory, "worker.config.json"), "utf8"),
+) as IsolatedWorkerConfig;
+assertIsolation(workerConfig, layer, port, distTarget);
 const state = await mkdtemp(join(tmpdir(), "lizheng-test-"));
-const target = layer === "l3" ? config.env.l3 : config;
-const { html_handling, not_found_handling, run_worker_first } = target.assets;
+const htmlHandling = workerConfig.assets?.htmlHandling;
+const notFoundHandling = workerConfig.assets?.notFoundHandling;
+const runWorkerFirst = workerConfig.assets?.runWorkerFirst;
 if (
-	html_handling !== "none" ||
-	not_found_handling !== "none" ||
-	run_worker_first !== true
+	htmlHandling !== "none" ||
+	notFoundHandling !== "none" ||
+	runWorkerFirst !== true
 )
 	throw new Error("Unsupported test asset routing");
+const textBindings = Object.fromEntries(
+	Object.entries(workerConfig.env ?? {})
+		.filter(([, binding]) => binding.type === "text" && binding.value != null)
+		.map(([key, binding]) => [key, binding.value as string]),
+);
 const runtime = new Miniflare(
 	convertV4MiniflareOptions({
-		name: target.name,
+		name: workerConfig.name,
 		host: "127.0.0.1",
 		port,
 		modules: true,
-		scriptPath: join(bundleDirectory, "index.js"),
-		compatibilityDate: config.compatibility_date,
-		compatibilityFlags: config.compatibility_flags,
-		bindings: target.vars,
+		scriptPath: join(bundleDirectory, "bundle", "index.js"),
+		compatibilityDate: workerConfig.compatibilityDate,
+		compatibilityFlags: workerConfig.compatibilityFlags,
+		bindings: textBindings,
 		assets: {
-			directory: target.assets.directory,
-			binding: target.assets.binding,
-			run_worker_first,
+			directory: join(bundleDirectory, "assets"),
+			binding: "ASSETS",
+			run_worker_first: runWorkerFirst,
 			routerConfig: { has_user_worker: true },
 			assetConfig: {
-				html_handling,
-				not_found_handling,
+				html_handling: htmlHandling,
+				not_found_handling: notFoundHandling,
 			},
 		},
 		defaultPersistRoot: state,

@@ -3,9 +3,15 @@ import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 
+const cfAssets = ".cloudflare/output/v1/workers/default/assets";
+let rootDir = "dist";
 if (process.env.REUSE_DIST === "1") {
-	if (!existsSync("dist/_sites"))
-		throw new Error("REUSE_DIST=1 requires a built dist/ directory");
+	if (existsSync("dist/_sites")) rootDir = "dist";
+	else if (existsSync(`${cfAssets}/_sites`)) rootDir = cfAssets;
+	else
+		throw new Error(
+			"REUSE_DIST=1 requires a built dist/ or .cloudflare/output/v1/workers/default/assets/ directory",
+		);
 } else {
 	const build = Bun.spawn(["bun", "run", "build"], {
 		stdout: "inherit",
@@ -14,7 +20,7 @@ if (process.env.REUSE_DIST === "1") {
 	if ((await build.exited) !== 0)
 		throw new Error("Build failed before budget verification");
 }
-const root = resolve("dist");
+const root = resolve(rootDir);
 const read = async (path: string) => {
 	const absolute = resolve(root, `.${path}`);
 	if (!absolute.startsWith(`${root}/`))

@@ -170,7 +170,7 @@ function plannedGates(mode: string): PlannedGate[] {
 		return [
 			command("lint", "lint"),
 			command("types", "typecheck"),
-			command("generated types", "types:check"),
+			command("generated types", "cf:typegen"),
 			command("dependencies", "check:deps"),
 			command("documents", "check:docs"),
 			command("workflows", "check:workflows"),

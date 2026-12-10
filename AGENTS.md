@@ -5,7 +5,8 @@ Docs: [README](README.md) · [Index](docs/README.md) · [Arch](docs/06-architect
 
 ## Commands & Pitfalls
 
-- Dev: `bun run dev` (`:7046`, Caddy: [12](docs/12-local-development.md)); tests need no prod creds.
+- Dev: `bun run dev` (`:7046`, Caddy: [12](docs/12-local-development.md)); Worker preview: `bun run preview` (`cf dev`); tests need no prod creds.
+- Cloudflare CLI (`cf@1.0.0` + `cloudflare.config.ts` + Build Output v1): `bun run cf:typegen` (`cf workers types` → `.cloudflare/types/index.d.ts`), `bun run build` (`scripts/build.tsx` + `cf build` → `.cloudflare/output/v1/workers/default/`), `bun run deploy:check` (`cf deploy --prebuilt --dry-run`).
 - Sequential L4: finish `bun run test:browser --project=chromium --workers=3` & `bun run test:development` first.
 - Ports: L3 (`bun run test:http`, `:17046`) and L4 (`:27046`) never reuse servers; `.test-dist/l2`, `l3` label ports.
 - Hooks (`bun run prepare`) fail closed without `gitleaks`, `osv-scanner`, `actionlint`; self-test via `bun run check:hooks`.
@@ -26,5 +27,5 @@ Docs: [README](README.md) · [Index](docs/README.md) · [Arch](docs/06-architect
 
 Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml), `.github/slot-status.json`); `quality-contract.test.ts` guards parity.
 
-- `L2 Runtime`: `N/A` (covered by L1 >=80% and L3); `P1`: budgets, `wrangler deploy --dry-run`, `release-artifact.tgz` (`REUSE_DIST=1`).
+- `L2 Runtime`: `N/A` (covered by L1 >=80% and L3); `P1`: budgets and `cf deploy --prebuilt --dry-run` against `.cloudflare/output` (`REUSE_DIST=1`).
 - `bun run test:performance`: non-blocking in `.github/workflows/extended.yml`.

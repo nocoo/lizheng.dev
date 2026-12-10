@@ -10,9 +10,6 @@ on:
 permissions:
   contents: read
 
-env:
-  WRANGLER_SEND_METRICS: "false"
-
 jobs:
   s1-types:
     name: "S1: Types"
@@ -32,8 +29,8 @@ jobs:
           install-policy: blocked
       - name: Typecheck sources and generated types
         run: |
+          bun run cf:typegen
           bun run typecheck
-          bun run types:check
       - name: Record tested sha
         id: record-sha
         if: always()
@@ -148,10 +145,10 @@ jobs:
         run: bun run build
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: dist-${{ github.sha }}
-          path: dist
+          name: cf-output-${{ github.sha }}
+          path: .cloudflare/output
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 14
       - name: Record tested sha
         id: record-sha
         if: always()
@@ -213,8 +210,8 @@ jobs:
           install-policy: blocked
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: dist-${{ github.sha }}
-          path: dist
+          name: cf-output-${{ github.sha }}
+          path: .cloudflare/output
       - name: Real HTTP against the built Worker
         run: bun run test:http
         env:
@@ -250,8 +247,8 @@ jobs:
           browsers: chromium
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: dist-${{ github.sha }}
-          path: dist
+          name: cf-output-${{ github.sha }}
+          path: .cloudflare/output
       - name: Resolve test hosts only to IPv4 loopback
         run: echo '127.0.0.1 resume.lizheng-test.localhost landing.lizheng-test.localhost www.resume.lizheng-test.localhost www.landing.lizheng-test.localhost' | sudo tee -a /etc/hosts
       - run: bun run test:browser --project=chromium --workers=3
@@ -295,23 +292,15 @@ jobs:
           install-policy: blocked
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: dist-${{ github.sha }}
-          path: dist
-      - name: Verify budgets, dry-run bundle and the release archive
+          name: cf-output-${{ github.sha }}
+          path: .cloudflare/output
+      - name: Verify budgets and cf prebuilt dry-run deploy
         env:
           REUSE_DIST: "1"
         run: |
           bun run check:budgets
-          test -d dist
-          ./node_modules/.bin/wrangler deploy --dry-run --outdir .release-worker
-          tar -czf release-artifact.tgz dist .release-worker
-          validation_dir=$(mktemp -d)
-          (cd "$validation_dir" && bash "$GITHUB_WORKSPACE/scripts/unpack-release.sh" "$GITHUB_WORKSPACE/release-artifact.tgz")
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: worker-${{ github.sha }}
-          path: release-artifact.tgz
-          retention-days: 14
+          test -f .cloudflare/output/v1/workers/default/bundle/index.js
+          bun run deploy:check
       - name: Record tested sha
         id: record-sha
         if: always()
