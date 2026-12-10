@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.2.20] - 2026-12-10
+
+- Align shared header and footer with `hexly.ai`: 80px desktop / 64px single-row mobile header (`≤1000px`), 32/24/16px gutters, 44px high-contrast controls, slide-over mobile navigation drawer with `@media (scripting: none)` no-JS fallback, and unified two-band 1500px full-box footer across both Play and Résumé with responsive short copyright and retained closing tagline.
+- Tighten Chinese `lizheng.me` landing introduction copy to balance the left column with the interactive handheld scene while retaining the `his.fm` link.
+- Include routine dependency maintenance and `AGENTS.md` v3 normalization since `3.2.19`.
+
 ## [3.2.19] - 2026-11-23
 
 - Align interactive control accessibility: match autoplay pause/play visible labels (WCAG 2.5.3), replace double-inverted Nokia slider ARIA labeling with a stable `aria-controls`/`aria-expanded` toggle, distinguish mobile résumé contents `<nav>` labels, expand `.icon-toggle` to 44px on coarse pointers, and add `forced-colors: active` focus/selection indicators.
