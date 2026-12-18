@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.2.21] - 2026-12-19
+
+- Bump `nocoo/base-ci` from `v2026.26` to `v2026.27` and CI Node.js to `26.15.1` (CVE-2026-143945).
+- Include routine dependency maintenance (`vite`, `marked`, fonts) since `3.2.20`.
+
 ## [3.2.20] - 2026-12-10
 
 - Align shared header and footer with `hexly.ai`: 80px desktop / 64px single-row mobile header (`≤1000px`), 32/24/16px gutters, 44px high-contrast controls, slide-over mobile navigation drawer with `@media (scripting: none)` no-JS fallback, and unified two-band 1500px full-box footer across both Play and Résumé with responsive short copyright and retained closing tagline.
