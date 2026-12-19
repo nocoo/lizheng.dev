@@ -74,6 +74,7 @@ export function parseDeclarations(raw: string): SlotDeclarations {
 	} catch (error) {
 		throw new Error(
 			`slot status is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
+			{ cause: error },
 		);
 	}
 	if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))

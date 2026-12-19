@@ -1,5 +1,6 @@
 import { access, readdir, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+
 import { loadContent } from "../packages/content/model";
 
 for (const surface of ["resume", "landing"] as const)

@@ -1,4 +1,5 @@
 import type { Route } from "@playwright/test";
+
 import { isTraksCollectScriptUrl } from "../../packages/publishing/traks-collect";
 import { assertLocalRequest } from "../../packages/quality/isolation";
 

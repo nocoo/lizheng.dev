@@ -1,13 +1,15 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+
 import { chromium } from "@playwright/test";
 import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
+
 import { GameBoy } from "../apps/landing/devices/GameBoy";
 import {
-	type Locale,
 	loadContent,
+	type Locale,
 	type Surface,
 } from "../packages/content/model";
 import { Brand } from "../packages/experience/Brand";

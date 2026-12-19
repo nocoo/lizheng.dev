@@ -1,5 +1,6 @@
+import { expect, it } from "bun:test";
 import { createHash } from "node:crypto";
-import { expect, it } from "vitest";
+
 import { loadContent } from "../../packages/content/model";
 import { themeScript } from "../../packages/experience/theme-bootstrap";
 import { llmsDocument } from "../../packages/publishing/documents";

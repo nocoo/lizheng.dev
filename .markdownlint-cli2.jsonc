@@ -5,6 +5,6 @@
 		// Preserve complete source paragraphs without an arbitrary line length.
 		"MD013": false,
 		// The source résumé repeats the same university for its two degrees.
-		"MD024": false
-	}
+		"MD024": false,
+	},
 }

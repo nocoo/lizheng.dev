@@ -1,9 +1,9 @@
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
+
 import { LandingPage } from "../../apps/landing/LandingPage";
 import { ResumePage } from "../../apps/resume/ResumePage";
 import manifest from "../../package.json" with { type: "json" };
-import { type Locale, loadContent, type Surface } from "../content/model";
-
+import { loadContent, type Locale, type Surface } from "../content/model";
 import { themeScript } from "../experience/theme-bootstrap";
 import { Metadata } from "./Metadata";
 import { traksCollectMarkup } from "./traks-collect";

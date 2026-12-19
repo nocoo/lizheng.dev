@@ -1,30 +1,31 @@
-import { readFile } from "node:fs/promises";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, spyOn } from "bun:test";
+import * as fsPromises from "node:fs/promises";
+
 import { loadContent } from "../../packages/content/model";
 
-vi.mock("node:fs/promises", async (original) => ({
-	...(await original<typeof import("node:fs/promises")>()),
-	readFile: vi.fn(),
-}));
-const actual =
-	await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
-const en = await actual.readFile("docs/content/01-resume-en.md", "utf8");
-beforeEach(() => vi.mocked(readFile).mockResolvedValue(en));
+const readFixture = (path: string) => Bun.file(path).text();
+const en = await readFixture("docs/content/01-resume-en.md");
+const readFile = spyOn(fsPromises, "readFile").mockResolvedValue(en);
+afterAll(() => readFile.mockRestore());
+beforeEach(() => {
+	readFile.mockReset();
+	readFile.mockResolvedValue(en);
+});
 describe("public content boundary", () => {
 	it("rejects mismatched identity metadata", async () => {
-		vi.mocked(readFile).mockResolvedValue(
+		readFile.mockResolvedValue(
 			en.replace('surface: "resume"', 'surface: "landing"'),
 		);
 		await expect(loadContent("resume", "en")).rejects.toThrow(/identity/i);
 	});
 	it("rejects deleted experience", async () => {
-		vi.mocked(readFile).mockResolvedValue(
+		readFile.mockResolvedValue(
 			en.replace(/## Work Experience[\s\S]*?(?=## Education)/, ""),
 		);
 		await expect(loadContent("resume", "en")).rejects.toThrow(/section/i);
 	});
 	it("rejects nested raw HTML", async () => {
-		vi.mocked(readFile).mockResolvedValue(
+		readFile.mockResolvedValue(
 			en.replace(
 				"## Professional Summary",
 				"## Professional Summary\n\n- <script>alert(1)</script>",
@@ -33,7 +34,7 @@ describe("public content boundary", () => {
 		await expect(loadContent("resume", "en")).rejects.toThrow(/HTML/i);
 	});
 	it("rejects malicious links anywhere", async () => {
-		vi.mocked(readFile).mockResolvedValue(
+		readFile.mockResolvedValue(
 			en.replace(
 				"https://patents.google.com/patent/CN103248610A",
 				"javascript:alert(1)",
@@ -49,8 +50,8 @@ for (const [surface, locale, file] of [
 	["landing", "zh", "04-landing-zh.md"],
 ] as const) {
 	it(`loads complete ${surface}/${locale}`, async () => {
-		const markdown = await actual.readFile(`docs/content/${file}`, "utf8");
-		vi.mocked(readFile).mockResolvedValue(markdown);
+		const markdown = await readFixture(`docs/content/${file}`);
+		readFile.mockResolvedValue(markdown);
 		const result = await loadContent(surface, locale);
 		expect(result.markdown).toBe(markdown);
 		expect(result.links).toHaveLength(4);
@@ -158,7 +159,7 @@ const mutations = [
 ] as const;
 for (const [label, mutate, error] of mutations)
 	it(`rejects ${label}`, async () => {
-		vi.mocked(readFile).mockResolvedValue(mutate(en));
+		readFile.mockResolvedValue(mutate(en));
 		await expect(loadContent("resume", "en")).rejects.toThrow(error);
 	});
 it("does not read non-allowlisted paths", async () => {
@@ -171,8 +172,8 @@ it("does not read non-allowlisted paths", async () => {
 	expect(readFile).not.toHaveBeenCalled();
 });
 it("requires landing introduction", async () => {
-	const source = await actual.readFile("docs/content/03-landing-en.md", "utf8");
-	vi.mocked(readFile).mockResolvedValue(
+	const source = await readFixture("docs/content/03-landing-en.md");
+	readFile.mockResolvedValue(
 		source.replace(
 			/15 years building web & mobile software\.\nNow focused on AI applications\.\n(?=\n##)/,
 			"",
@@ -237,10 +238,7 @@ for (const [label, mutate, error] of [
 	],
 ] as const)
 	it(`rejects ${label} in the public journey`, async () => {
-		const source = await actual.readFile(
-			"docs/content/03-landing-en.md",
-			"utf8",
-		);
-		vi.mocked(readFile).mockResolvedValue(mutate(source));
+		const source = await readFixture("docs/content/03-landing-en.md");
+		readFile.mockResolvedValue(mutate(source));
 		await expect(loadContent("landing", "en")).rejects.toThrow(error);
 	});

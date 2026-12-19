@@ -1,4 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
+
 import sharp from "sharp";
 
 // Conventional raster fallbacks use the same four-square mark as the SVG icon.

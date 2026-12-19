@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
+
 import { marked, type Token } from "marked";
 import { parse } from "yaml";
+
 import { deviceChapters } from "../experience/device-gallery";
 
 export type Locale = "en" | "zh";

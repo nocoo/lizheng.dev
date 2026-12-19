@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+
 import { themeScript } from "../experience/theme-bootstrap";
 import { TRAKS_COLLECT_ORIGIN, traksStubScript } from "./traks-collect";
 

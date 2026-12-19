@@ -10,6 +10,7 @@ import {
 	useState,
 	useSyncExternalStore,
 } from "react";
+
 import type { LandingContent } from "../../packages/content/model";
 import {
 	createDeviceGallery,

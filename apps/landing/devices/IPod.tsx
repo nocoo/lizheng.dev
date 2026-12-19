@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+
 import { setupClickWheel } from "../../../packages/experience/click-wheel";
 import { Battery, DeviceAbout, DeviceLinks, type DeviceProps } from "./shared";
 

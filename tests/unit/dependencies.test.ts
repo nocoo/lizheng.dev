@@ -1,3 +1,4 @@
+import { expect, it } from "bun:test";
 import {
 	mkdirSync,
 	mkdtempSync,
@@ -7,7 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, it } from "vitest";
+
 import {
 	auditInstalled,
 	auditManifest,
@@ -429,7 +430,7 @@ it("compares versions against the ranges the manifest declares", () => {
 });
 
 it("accepts the declared toolchain minimum and rejects mismatches", () => {
-	const actual = { bun: "1.4.0", node: "26.0.0" };
+	const actual = { bun: "1.5.0", node: "26.0.0" };
 	expect(auditToolchain(manifest, actual)).toEqual([]);
 	expect(
 		auditToolchain(
@@ -446,7 +447,7 @@ it("accepts the declared toolchain minimum and rejects mismatches", () => {
 			{ ...manifest, engines: { bun: ">=99.0.0", node: ">=26.0.0" } },
 			actual,
 		),
-	).toContain("bun 1.4.0 does not satisfy engines.bun '>=99.0.0'");
+	).toContain("bun 1.5.0 does not satisfy engines.bun '>=99.0.0'");
 	expect(
 		auditToolchain({ ...manifest, packageManager: "npm@11.0.0" }, actual),
 	).toContain(
@@ -456,26 +457,26 @@ it("accepts the declared toolchain minimum and rejects mismatches", () => {
 		auditToolchain({ ...manifest, packageManager: "bun" }, actual),
 	).toContain("package.json packageManager 'bun' is not a pinned bun version");
 	expect(
-		auditToolchain({ ...manifest, packageManager: "bun@1.4.0garbage" }, actual),
+		auditToolchain({ ...manifest, packageManager: "bun@1.5.0garbage" }, actual),
 	).toContain(
-		"package.json packageManager 'bun@1.4.0garbage' is not a pinned bun version",
+		"package.json packageManager 'bun@1.5.0garbage' is not a pinned bun version",
 	);
 	expect(
 		auditToolchain({ ...manifest, packageManager: "bun@99.0.0" }, actual),
 	).toContain(
-		"bun 1.4.0 is not on the pinned line bun@99.0.0 (same major.minor, not older)",
+		"bun 1.5.0 is not on the pinned line bun@99.0.0 (same major.minor, not older)",
 	);
 	expect(
-		auditToolchain({ ...manifest, packageManager: "bun@1.5.0" }, actual),
+		auditToolchain({ ...manifest, packageManager: "bun@1.6.0" }, actual),
 	).toContain(
-		"bun 1.4.0 is not on the pinned line bun@1.5.0 (same major.minor, not older)",
+		"bun 1.5.0 is not on the pinned line bun@1.6.0 (same major.minor, not older)",
 	);
-	expect(auditToolchain(manifest, { bun: "1.4.4", node: "26.13.0" })).toEqual(
+	expect(auditToolchain(manifest, { bun: "1.5.4", node: "26.13.0" })).toEqual(
 		[],
 	);
 	expect(
-		auditToolchain(manifest, { bun: "1.4.0-canary", node: "26.13.0" }),
+		auditToolchain(manifest, { bun: "1.5.0-canary", node: "26.13.0" }),
 	).toContain(
-		"cannot verify the non-stable or malformed version '1.4.0-canary'",
+		"cannot verify the non-stable or malformed version '1.5.0-canary'",
 	);
 });

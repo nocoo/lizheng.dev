@@ -1,6 +1,6 @@
-// @vitest-environment jsdom
+import { afterEach, beforeEach, expect, it, vi } from "bun:test";
 import { runInNewContext } from "node:vm";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
 import { setupPreferences } from "../../packages/experience/theme";
 import { themeScript } from "../../packages/experience/theme-bootstrap";
 
@@ -165,11 +165,10 @@ it.each([null, "invalid", "system", "light", "dark"])(
 		matches = true;
 		runBootstrap();
 		const preference = saved === "light" || saved === "dark" ? saved : "system";
+		const expectedTheme = preference === "system" ? "dark" : preference;
 		expect(root.dataset.themePreference).toBe(preference);
-		expect(root.dataset.theme).toBe(
-			preference === "system" ? "dark" : preference,
-		);
-		expect(root.style.colorScheme).toBe(root.dataset.theme);
+		expect(root.dataset.theme).toBe(expectedTheme);
+		expect(root.style.colorScheme).toBe(expectedTheme);
 		expect(
 			[...document.querySelectorAll('meta[name="theme-color"]')].map((meta) =>
 				meta.getAttribute("content"),

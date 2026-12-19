@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+
 import { routeIsolatedRequest } from "./isolated-route";
 
 const origin = "http://landing.lizheng-test.localhost:27046";

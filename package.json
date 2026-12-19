@@ -13,23 +13,25 @@
 		"deploy": "bunx cf deploy --prebuilt --mode production",
 		"deploy:check": "bunx cf deploy --prebuilt --dry-run",
 		"preview": "bunx cf dev",
-		"test": "vitest run",
-		"test:coverage": "vitest run --coverage",
-		"lint": "bunx biome check --error-on-warnings .",
-		"lint:fix": "bunx biome check --write .",
+		"test": "bun test tests/unit tests/worker.test.ts",
+		"test:coverage": "bun test tests/unit tests/worker.test.ts --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage",
+		"lint": "bun lint --no-script --max-warnings=0",
+		"lint:fix": "bun lint --no-script --fix",
+		"format": "bun fmt --check --no-script",
+		"format:write": "bun fmt --no-script",
 		"cf:typegen": "bunx cf workers types",
-		"typecheck": "bun run cf:typegen && bunx tsc --noEmit",
-		"prepare": "husky",
+		"typecheck": "bun run cf:typegen && bun check --no-script",
+		"check": "bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck",
 		"test:http": "env -u NO_COLOR playwright test --config playwright.http.config.ts",
 		"test:browser": "env -u NO_COLOR playwright test",
 		"check:static": "bun scripts/gates.ts static",
-		"check:staged": "gitleaks protect --staged --no-banner --redact",
+		"check:staged": "gitleaks git --staged --no-banner --redact",
 		"check:security": "bun scripts/gates.ts security",
 		"check:deps": "knip --no-progress --no-config-hints",
 		"check:docs": "bun scripts/check-docs.ts",
 		"check:workflows": "bun scripts/check-workflows.ts",
 		"check:dependency-snapshot": "bun scripts/verify-dependencies.ts",
-		"gate:commit": "sh scripts/pre-commit-l1.sh",
+		"gate:commit": "sh .githooks/pre-commit",
 		"check:l1-gate": "bun scripts/verify-l1-gate.ts",
 		"gate:push": "bun scripts/gates.ts pre-push",
 		"check:budgets": "bun scripts/check-budgets.ts",
@@ -39,23 +41,18 @@
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "4.14.1",
-		"@biomejs/biome": "2.6.10",
 		"@cloudflare/vite-plugin": "2.0.0",
 		"@playwright/test": "1.65.2",
-		"@types/bun": "1.4.5",
+		"@types/bun": "1.5.0",
 		"@types/react": "19.3.3",
 		"@types/react-dom": "19.3.0",
 		"@vitejs/plugin-react": "6.3.1",
-		"@vitest/coverage-v8": "5.1.2",
 		"cf": "1.0.0",
-		"husky": "9.1.7",
 		"jsdom": "31.0.1",
 		"knip": "6.55.0",
 		"miniflare": "5.20261006.1-alpha",
 		"sharp": "0.35.6",
-		"typescript": "7.0.2",
-		"vite": "8.4.2",
-		"vitest": "5.1.2"
+		"vite": "8.4.2"
 	},
 	"dependencies": {
 		"@fontsource-variable/geist-mono": "5.3.1",
@@ -70,7 +67,7 @@
 	},
 	"engines": {
 		"node": ">=26.0.0",
-		"bun": ">=1.4.0"
+		"bun": ">=1.5.0"
 	},
 	"overrides": {
 		"miniflare>sharp": "0.35.6",
@@ -78,5 +75,5 @@
 		"miniflare>ws": "8.23.0",
 		"playwright-core": "1.65.2"
 	},
-	"packageManager": "bun@1.4.0"
+	"packageManager": "bun@1.5.0"
 }

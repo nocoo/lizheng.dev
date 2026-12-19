@@ -1,4 +1,4 @@
-import { type DeviceGalleryController, deviceChapters } from "./device-gallery";
+import { deviceChapters, type DeviceGalleryController } from "./device-gallery";
 
 export function setupDeviceGallery(
 	root: HTMLElement,

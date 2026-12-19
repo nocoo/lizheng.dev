@@ -1,5 +1,12 @@
-// @vitest-environment jsdom
-import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
+import {
+	afterEach,
+	beforeEach,
+	expect,
+	it,
+	onTestFinished,
+	vi,
+} from "bun:test";
+
 import {
 	createDeviceGallery,
 	DEVICE_INTERVAL,

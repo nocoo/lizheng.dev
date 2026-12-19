@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import worker from "../worker/index";
 
 // Minimal ASSETS mock: records every URL the worker forwards to the asset store,

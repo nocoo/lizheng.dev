@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
+
 import manifest from "../../package.json" with { type: "json" };
 
 const { version } = manifest;

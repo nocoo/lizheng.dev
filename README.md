@@ -20,7 +20,7 @@
 
 ## 开发
 
-需要 Bun 1.4.0 与 Node.js 26+（CI 使用 26.15.1）。
+需要 Bun 1.5.0 与 Node.js 26+（CI 使用 26.15.1）。
 
 ```sh
 bun install --frozen-lockfile

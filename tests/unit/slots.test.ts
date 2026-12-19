@@ -1,5 +1,6 @@
+import { expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
-import { expect, it } from "vitest";
+
 import {
 	parseDeclarations,
 	SLOT_IDS,

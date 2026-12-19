@@ -1,11 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
+
 import manifest from "../../package.json" with { type: "json" };
 
 const { version } = manifest;
 
-import socialImages from "../../packages/publishing/social-images.json" with {
-	type: "json",
-};
+import socialImages from "../../packages/publishing/social-images.json" with { type: "json" };
 import worker from "../../worker/index";
 
 function fixture(host = "lizheng.dev") {

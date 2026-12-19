@@ -21,8 +21,7 @@ const remoteRoot = await mkdtemp(join(tmpdir(), "lizheng-hook-remote-"));
 const fixtureTmp = await mkdtemp(join(tmpdir(), "lizheng-hook-tmp-"));
 const bin = join(root, "bin");
 await mkdir(bin);
-await mkdir(join(root, ".husky"));
-const husky = resolve("node_modules/husky/bin.js");
+await mkdir(join(root, ".githooks"));
 const gate = resolve("scripts/gates.ts");
 const bun = process.execPath;
 const realGitleaks = execFileSync("which", ["gitleaks"], {
@@ -82,28 +81,20 @@ try {
 	git(["init", "--quiet"]);
 	git(["config", "user.email", "fixture@example.invalid"]);
 	git(["config", "user.name", "Hook Fixture"]);
-	const install = spawnSync("node", [husky], {
-		cwd: root,
-		env,
-		encoding: "utf8",
-	});
-	if (install.status !== 0)
-		throw new Error(`Husky fixture setup failed: ${install.stderr}`);
+	git(["config", "core.hooksPath", ".githooks"]);
 	for (const hook of ["pre-commit", "pre-push"]) {
-		const original = await readFile(`.husky/${hook}`, "utf8");
+		const original = await readFile(`.githooks/${hook}`, "utf8");
 		if (hook === "pre-commit") {
-			if (!original.includes("scripts/pre-commit-l1.sh"))
+			if (!original.includes("bun scripts/gates.ts static"))
 				throw new Error("Hook is not wired: pre-commit");
-			await writeFile(
-				join(root, ".husky", hook),
-				`#!/bin/sh\nsh scripts/pre-commit-l1.sh\n`,
-				{ mode: 0o755 },
-			);
+			await writeFile(join(root, ".githooks", hook), original, {
+				mode: 0o755,
+			});
 		} else {
 			if (!original.includes(`bun scripts/gates.ts ${hook}`))
 				throw new Error(`Hook is not wired: ${hook}`);
 			await writeFile(
-				join(root, ".husky", hook),
+				join(root, ".githooks", hook),
 				`#!/bin/sh\n"${bun}" "${gate}" ${hook}\n`,
 				{ mode: 0o755 },
 			);
@@ -126,7 +117,7 @@ case "$1" in
       test:http|check:budgets) echo "run $2" >> "$FIXTURE_INVOCATIONS" ;;
     esac
     if should_fail "isolation" && [ "$2" = "test:http" ]; then exec "$REAL_BUN" "$FIXTURE_ISOLATION"; fi
-    for gate in lint typecheck cf:typegen check:deps check:docs check:workflows test:coverage build test:http check:budgets; do
+    for gate in format lint typecheck cf:typegen check:deps check:docs check:workflows test:coverage build test:http check:budgets; do
       if should_fail "$gate" && [ "$2" = "$gate" ]; then exit 1; fi
     done
     exec "$REAL_BUN" "$@"
@@ -164,6 +155,7 @@ exec "$REAL_${scanner === "gitleaks" ? "GITLEAKS" : "OSV"}" "$@"
 	git(["add", "-A"]);
 	const commitGates = [
 		"gitleaks",
+		"format",
 		"lint",
 		"typecheck",
 		"cf:typegen",
@@ -194,7 +186,7 @@ exec "$REAL_${scanner === "gitleaks" ? "GITLEAKS" : "OSV"}" "$@"
 	);
 	await writeFile(
 		manifest,
-		manifestSource.replace('"bun": ">=1.4.0"', '"bun": ">=99.0.0"'),
+		manifestSource.replace('"bun": ">=1.5.0"', '"bun": ">=99.0.0"'),
 	);
 	git(["add", "-A"]);
 	git(
@@ -262,7 +254,7 @@ assertIsolation(config, "l2", 17046, ".test-dist/l2");
 
 	const missing = spawnSync(
 		"sh",
-		[join(root, ".husky", "pre-push"), "origin", remote],
+		[join(root, ".githooks", "pre-push"), "origin", remote],
 		{
 			cwd: root,
 			env,

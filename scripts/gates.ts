@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import { type Gate, gatesPassed, runGates } from "../packages/quality/gates";
 import {
 	parsePushRefs,
@@ -168,6 +169,7 @@ async function prePushGates(): Promise<PlannedGate[]> {
 function plannedGates(mode: string): PlannedGate[] {
 	if (mode === "static")
 		return [
+			command("format", "format"),
 			command("lint", "lint"),
 			command("types", "typecheck"),
 			command("generated types", "cf:typegen"),

@@ -1,6 +1,8 @@
+import { expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
-import { expect, it } from "vitest";
+
 import { parse } from "yaml";
+
 import {
 	parseDeclarations,
 	SLOT_IDS,
@@ -8,7 +10,7 @@ import {
 	SLOT_NAMES,
 } from "../../packages/quality/slots";
 
-const BASE_CI_SHA = "a8a318475855b73cf5bdb642ddacb6d5dad5670c";
+const BASE_CI_SHA = "75d55d94f2e58d570dac29bcda444b4ffa7b6efd";
 const PINNED = new RegExp(`^nocoo/base-ci/[^@]+@${BASE_CI_SHA}$`);
 
 interface Step {
@@ -125,7 +127,7 @@ it("runs browser jobs on ubuntu-latest with setup-playwright and reuses B1 dist"
 			if (job["runs-on"]) expect(job["runs-on"]).toBe("ubuntu-latest");
 });
 
-it("pins every shared base-ci reference to v2026.27", () => {
+it("pins every shared base-ci reference to v2026.28", () => {
 	const files = [
 		".github/workflows/pipeline.yml",
 		".github/workflows/quality-slots.yml",

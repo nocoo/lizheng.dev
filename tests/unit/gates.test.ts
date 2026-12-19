@@ -1,4 +1,5 @@
-import { expect, it } from "vitest";
+import { expect, it } from "bun:test";
+
 import { gatesPassed, runGates } from "../../packages/quality/gates";
 
 it("waits for every gate and retains early failures", async () => {

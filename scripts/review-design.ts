@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
+
 import { chromium } from "@playwright/test";
 
 // Manual design review aid: captures current output, without freezing draft layouts.

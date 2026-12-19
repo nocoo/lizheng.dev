@@ -18,7 +18,7 @@ let failed = 0;
 
 function resolveRepo() {
 	const cwd = process.cwd();
-	if (existsSync(join(cwd, "scripts/pre-commit-l1.sh"))) return cwd;
+	if (existsSync(join(cwd, ".githooks/pre-commit"))) return cwd;
 	throw new Error("verify-l1-gate must run from the repository root");
 }
 
@@ -75,7 +75,7 @@ function runHook(
 	scratch: string,
 	env: Record<string, string> = {},
 ) {
-	const result = spawnSync("sh", ["scripts/pre-commit-l1.sh"], {
+	const result = spawnSync("sh", [".githooks/pre-commit"], {
 		cwd: dir,
 		env: { ...process.env, TMPDIR: scratch, PATH: process.env.PATH, ...env },
 		encoding: "utf8",

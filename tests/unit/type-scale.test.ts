@@ -1,5 +1,5 @@
+import { expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
-import { expect, it } from "vitest";
 
 const files = [
 	"packages/experience/base.css",

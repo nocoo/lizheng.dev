@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "bun:test";
+
 import {
 	createDeviceGallery,
 	DEVICE_INTERVAL,

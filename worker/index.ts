@@ -13,9 +13,7 @@ import {
 	selectSurface,
 } from "../packages/publishing/routes";
 import { securityHeaders } from "../packages/publishing/security";
-import socialImages from "../packages/publishing/social-images.json" with {
-	type: "json",
-};
+import socialImages from "../packages/publishing/social-images.json" with { type: "json" };
 
 const socialPaths = new Set(
 	Object.values(socialImages).flatMap((locales) => Object.values(locales)),

@@ -1,4 +1,5 @@
 import { mkdir } from "node:fs/promises";
+
 import sharp from "sharp";
 
 await mkdir("design-public/design-assets", { recursive: true });

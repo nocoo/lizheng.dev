@@ -118,7 +118,7 @@ runner 启动独立测试服务器，固定连接 127.0.0.1:17046；通过测试
 
 | 入口 | 行为 |
 | --- | --- |
-| pre-commit | `scripts/pre-commit-l1.sh` 导出 Git index 快照：staged gitleaks → 依赖与工具链快照校验 → 静态槽位（S1/S2/S3 与文档、依赖） → L1 覆盖 → B1 构建；全部在快照内运行，未暂存的修复无法掩盖问题 |
+| pre-commit | `.githooks/pre-commit` 导出 Git index 快照：staged gitleaks → 依赖与工具链快照校验 → 静态槽位（format/S1/S2/S3 与文档、依赖） → L1 覆盖 → B1 构建；全部在快照内运行，未暂存的修复无法掩盖问题 |
 | pre-push | `scripts/gates.ts pre-push` 读 stdin 的每个 ref 并固定待验证 OID：非 HEAD 或仓库中不存在的对象直接阻断，纯删除跳过全部源码检查；随后把该 OID 导出到临时快照（`git archive`），先单独跑依赖快照校验，通过后才在快照内并行跑 G2、L3 与预算（B1 重构建）；逐 ref gitleaks 在原仓库跑（需要 Git 元数据），但 `--config` 与 `--gitleaks-ignore-path` 都指向快照，因此既不空跑、也不受工作区配置或未提交 ignore 影响 |
 | CI | `.github/workflows/quality-slots.yml`（`on: workflow_call`）承载 12 个槽位作业、槽位外阻塞作业与本地 Z1；`ci.yml` 只有一个 `quality` 调用作业 |
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+
 import type { HandheldAction } from "../../../packages/experience/handheld";
 import { createRideInstruments } from "../../../packages/experience/ride-instruments";
 import { DeviceAbout, DeviceLinks, type DeviceProps } from "./shared";

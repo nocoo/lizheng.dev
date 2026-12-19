@@ -1,5 +1,5 @@
-// @vitest-environment jsdom
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "bun:test";
+
 import { setupClickWheel } from "../../packages/experience/click-wheel";
 
 let wheel: HTMLElement;

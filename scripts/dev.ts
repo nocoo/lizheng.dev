@@ -1,8 +1,10 @@
 import { realpathSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
+
 import react from "@vitejs/plugin-react";
 import { createServer as createViteServer } from "vite";
+
 import manifest from "../package.json" with { type: "json" };
 import { loadContent } from "../packages/content/model";
 import { llmsDocument } from "../packages/publishing/documents";

@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+
 import { Battery, DeviceAbout, DeviceLinks, type DeviceProps } from "./shared";
 
 const keypad = [

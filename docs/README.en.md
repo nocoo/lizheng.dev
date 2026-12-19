@@ -20,7 +20,7 @@ Open the [résumé](https://lizheng.dev) or [personal page](https://lizheng.me),
 
 ## Development
 
-Requires Bun 1.4.0 and Node.js 26+ (CI uses 26.15.1).
+Requires Bun 1.5.0 and Node.js 26+ (CI uses 26.15.1).
 
 ```sh
 bun install --frozen-lockfile
