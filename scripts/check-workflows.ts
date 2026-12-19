@@ -2,8 +2,6 @@ import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { parse } from "yaml";
-
 const directory = ".github/workflows";
 const files = readdirSync(directory)
 	.filter((name) => name.endsWith(".yml") || name.endsWith(".yaml"))
@@ -28,7 +26,8 @@ const collect = (value: unknown, file: string) => {
 		collect(nested, file);
 	}
 };
-for (const file of files) collect(parse(readFileSync(file, "utf8")), file);
+for (const file of files)
+	collect(Bun.YAML.parse(readFileSync(file, "utf8")), file);
 if (problems.length > 0) {
 	for (const problem of problems) console.error(problem);
 	process.exit(1);

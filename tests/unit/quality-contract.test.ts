@@ -1,8 +1,6 @@
 import { expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 
-import { parse } from "yaml";
-
 import {
 	parseDeclarations,
 	SLOT_IDS,
@@ -34,7 +32,8 @@ interface Document {
 	jobs: Record<string, Job>;
 }
 
-const read = (path: string) => parse(readFileSync(path, "utf8")) as Document;
+const read = (path: string) =>
+	Bun.YAML.parse(readFileSync(path, "utf8")) as Document;
 const slots = read(".github/workflows/quality-slots.yml");
 const pipeline = read(".github/workflows/pipeline.yml");
 const slotJobKeys = Object.values(SLOT_JOBS);

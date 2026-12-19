@@ -1,7 +1,6 @@
 import { readFile } from "node:fs/promises";
 
 import { marked, type Token } from "marked";
-import { parse } from "yaml";
 
 import { deviceChapters } from "../experience/device-gallery";
 
@@ -96,7 +95,7 @@ export async function loadContent(
 	);
 	const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(markdown);
 	if (!match) throw new Error("Missing frontmatter");
-	const data = parse(match[1] as string) as Record<string, unknown>;
+	const data = Bun.YAML.parse(match[1] as string) as Record<string, unknown>;
 	const content = match[2] as string;
 	if (!data || typeof data !== "object" || Array.isArray(data))
 		throw new Error("Invalid metadata object");

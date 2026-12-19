@@ -173,8 +173,8 @@ exec "$REAL_${scanner === "gitleaks" ? "GITLEAKS" : "OSV"}" "$@"
 	await writeFile(
 		manifest,
 		manifestSource.replace(
-			'"yaml": "2.9.1"',
-			'"yaml": "2.9.1",\n\t\t"unlocked-package": "1.0.0"',
+			'"marked": "18.4.1"',
+			'"marked": "18.4.1",\n\t\t"unlocked-package": "1.0.0"',
 		),
 	);
 	git(["add", "-A"]);
@@ -304,8 +304,8 @@ assertIsolation(config, "l2", 17046, ".test-dist/l2");
 	await writeFile(
 		manifestPath,
 		goodManifest.replace(
-			'"yaml": "2.9.1"',
-			'"yaml": "2.9.1",\n\t\t"unlocked-package": "1.0.0"',
+			'"marked": "18.4.1"',
+			'"marked": "18.4.1",\n\t\t"unlocked-package": "1.0.0"',
 		),
 	);
 	git(["add", "-A"]);
