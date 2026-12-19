@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.22] - 2026-12-19
+
+- Migrate toolchain to Bun `1.5.0` and bump `nocoo/base-ci` from `v2026.27` to `v2026.28`.
+- Replace Biome, Vitest, TypeScript CLI, and Husky with native Bun formatting, linting, type checking, `bun test`, `bunfig.toml`, and `.githooks/`.
+- Replace the `yaml` dependency with `Bun.YAML.parse` across content loading, workflow checks, and contract tests.
+- Fix `pre-push` ref verification to peel annotated tag OIDs to their target commit.
+
 ## [3.2.21] - 2026-12-19
 
 - Bump `nocoo/base-ci` from `v2026.26` to `v2026.27` and CI Node.js to `26.15.1` (CVE-2026-143945).
