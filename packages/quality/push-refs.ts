@@ -41,7 +41,7 @@ export function parsePushRefs(text: string): PushRef[] {
 
 export function selectPushTargets(
 	refs: PushRef[],
-	context: { head: string; hasCommit: (sha: string) => boolean },
+	context: { head: string; resolveCommit: (sha: string) => string | null },
 ): { deletions: string[]; targets: PushTarget[] } {
 	const deletions: string[] = [];
 	const targets: PushTarget[] = [];
@@ -51,17 +51,18 @@ export function selectPushTargets(
 			deletions.push(ref.remoteRef);
 			continue;
 		}
-		if (!context.hasCommit(ref.localSha))
+		const commitSha = context.resolveCommit(ref.localSha);
+		if (!commitSha)
 			throw new Error(
 				`pre-push cannot verify ${ref.remoteRef}: commit ${ref.localSha} is not in this repository`,
 			);
-		if (ref.localSha !== context.head)
+		if (commitSha !== context.head)
 			throw new Error(
-				`pre-push cannot verify ${ref.remoteRef}: pushed commit ${ref.localSha} is not HEAD (${context.head}); check out that commit and push again`,
+				`pre-push cannot verify ${ref.remoteRef}: pushed commit ${commitSha} is not HEAD (${context.head}); check out that commit and push again`,
 			);
-		if (seen.has(ref.localSha)) continue;
-		seen.add(ref.localSha);
-		targets.push({ oid: ref.localSha, remoteRef: ref.remoteRef });
+		if (seen.has(commitSha)) continue;
+		seen.add(commitSha);
+		targets.push({ oid: commitSha, remoteRef: ref.remoteRef });
 	}
 	return { deletions, targets };
 }

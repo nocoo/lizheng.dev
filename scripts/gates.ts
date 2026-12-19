@@ -58,14 +58,15 @@ function git(args: string[], cwd = "."): string {
 	return execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 }
 
-function hasCommit(sha: string): boolean {
+function resolveCommit(sha: string): string | null {
 	try {
-		execFileSync("git", ["cat-file", "-e", `${sha}^{commit}`], {
-			stdio: "ignore",
-		});
-		return true;
+		return execFileSync(
+			"git",
+			["rev-parse", "--verify", "--quiet", `${sha}^{commit}`],
+			{ encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+		).trim();
 	} catch {
-		return false;
+		return null;
 	}
 }
 
@@ -77,7 +78,7 @@ async function readPushRefs() {
 	const refs = parsePushRefs(await Bun.stdin.text());
 	const { deletions, targets } = selectPushTargets(refs, {
 		head: git(["rev-parse", "HEAD"]),
-		hasCommit,
+		resolveCommit,
 	});
 	if (deletions.length > 0)
 		console.info(

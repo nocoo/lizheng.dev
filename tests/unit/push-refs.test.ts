@@ -33,6 +33,7 @@ it("fails closed on missing or malformed refs", () => {
 });
 
 it("accepts HEAD pushes and ignores repeated refs", () => {
+	const tagObject = "4".repeat(40);
 	const { deletions, targets } = selectPushTargets(
 		[
 			{
@@ -47,8 +48,14 @@ it("accepts HEAD pushes and ignores repeated refs", () => {
 				remoteRef: "refs/heads/copy",
 				remoteSha: ZERO_SHA,
 			},
+			{
+				localRef: "refs/tags/v1.0.0",
+				localSha: tagObject,
+				remoteRef: "refs/tags/v1.0.0",
+				remoteSha: ZERO_SHA,
+			},
 		],
-		{ head, hasCommit: () => true },
+		{ head, resolveCommit: (sha) => (sha === tagObject ? head : sha) },
 	);
 	expect(deletions).toEqual([]);
 	expect(targets).toEqual([{ oid: head, remoteRef: "refs/heads/main" }]);
@@ -64,7 +71,7 @@ it("skips deletions without source checks", () => {
 				remoteSha: other,
 			},
 		],
-		{ head, hasCommit: () => true },
+		{ head, resolveCommit: (sha) => sha },
 	);
 	expect(deletions).toEqual(["refs/heads/gone"]);
 	expect(targets).toEqual([]);
@@ -81,7 +88,7 @@ it("blocks pushes of commits that are not checked out or not present", () => {
 					remoteSha: ZERO_SHA,
 				},
 			],
-			{ head, hasCommit: () => true },
+			{ head, resolveCommit: (sha) => sha },
 		),
 	).toThrow(/is not HEAD/);
 	expect(() =>
@@ -94,7 +101,7 @@ it("blocks pushes of commits that are not checked out or not present", () => {
 					remoteSha: ZERO_SHA,
 				},
 			],
-			{ head, hasCommit: () => false },
+			{ head, resolveCommit: () => null },
 		),
 	).toThrow(/is not in this repository/);
 });
