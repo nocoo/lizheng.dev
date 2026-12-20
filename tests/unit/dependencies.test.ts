@@ -73,15 +73,14 @@ it("parses the real lockfile including nested duplicate versions", () => {
 	expect(lock.workspace.dependencies?.react).toBe("19.3.1");
 	expect(lock.nameVersions.get("react")).toEqual(new Set(["19.3.1"]));
 	expect(lock.nameVersions.get("undici")).toEqual(
-		new Set(["8.12.3", "7.30.1"]),
+		new Set(["8.14.1", "8.13.1"]),
 	);
 	expect(lock.entries.get("miniflare/undici")).toMatchObject({
 		name: "undici",
-		version: "7.30.1",
+		version: "8.13.1",
 	});
 	expect(lock.overrides.miniflare).toMatchObject({
 		sharp: manifest.overrides?.["miniflare>sharp"],
-		undici: manifest.overrides?.["miniflare>undici"],
 	});
 });
 
@@ -165,14 +164,15 @@ it("rejects an installed tree missing a locked transitive dependency", () => {
 it("keeps override parent scopes distinct", () => {
 	const lock = parseLockfile(lockText);
 	const { overrides, ...rest } = manifest;
+	const sharpVersion = manifest.overrides?.["miniflare>sharp"];
 	const scoped = Object.fromEntries(
 		Object.entries(overrides ?? {}).map(([key, value]) => [
-			key === "miniflare>undici" ? "other-parent>undici" : key,
+			key === "miniflare>sharp" ? "other-parent>sharp" : key,
 			value,
 		]),
 	);
 	expect(auditManifest({ ...rest, overrides: scoped }, lock)).toContain(
-		"package.json override other-parent>undici is 7.30.1 but bun.lock records nothing",
+		`package.json override other-parent>sharp is ${sharpVersion} but bun.lock records nothing`,
 	);
 });
 
