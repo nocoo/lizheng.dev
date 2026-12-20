@@ -42,7 +42,7 @@
 	"devDependencies": {
 		"@axe-core/playwright": "4.14.1",
 		"@cloudflare/vite-plugin": "2.0.0",
-		"@playwright/test": "1.65.2",
+		"@playwright/test": "1.66.1",
 		"@types/bun": "1.5.0",
 		"@types/react": "19.3.4",
 		"@types/react-dom": "19.3.0",
@@ -72,7 +72,7 @@
 		"miniflare>sharp": "0.35.6",
 		"miniflare>undici": "7.30.1",
 		"miniflare>ws": "8.23.0",
-		"playwright-core": "1.65.2"
+		"playwright-core": "1.66.1"
 	},
 	"packageManager": "bun@1.5.0"
 }
