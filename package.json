@@ -48,7 +48,7 @@
 		"@types/react-dom": "19.3.0",
 		"@vitejs/plugin-react": "6.3.1",
 		"cf": "1.0.0",
-		"jsdom": "31.0.1",
+		"jsdom": "31.3.0",
 		"knip": "6.55.0",
 		"miniflare": "5.20261006.1-alpha",
 		"sharp": "0.35.6",
