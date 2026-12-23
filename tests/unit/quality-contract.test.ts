@@ -8,7 +8,7 @@ import {
 	SLOT_NAMES,
 } from "../../packages/quality/slots";
 
-const BASE_CI_SHA = "75d55d94f2e58d570dac29bcda444b4ffa7b6efd";
+const BASE_CI_SHA = "38ddab065c72a86abb85ebf9d88404fc95e257aa";
 const PINNED = new RegExp(`^nocoo/base-ci/[^@]+@${BASE_CI_SHA}$`);
 
 interface Step {
@@ -126,7 +126,7 @@ it("runs browser jobs on ubuntu-latest with setup-playwright and reuses B1 dist"
 			if (job["runs-on"]) expect(job["runs-on"]).toBe("ubuntu-latest");
 });
 
-it("pins every shared base-ci reference to v2026.28", () => {
+it("pins every shared base-ci reference to v2026.29", () => {
 	const files = [
 		".github/workflows/pipeline.yml",
 		".github/workflows/quality-slots.yml",
