@@ -52,7 +52,7 @@
 		"knip": "6.59.0",
 		"miniflare": "5.20261216.0",
 		"sharp": "0.35.6",
-		"vite": "8.4.4"
+		"vite": "8.4.6"
 	},
 	"dependencies": {
 		"@fontsource-variable/geist-mono": "5.3.1",
