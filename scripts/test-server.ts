@@ -71,9 +71,10 @@ const runWorkerFirst = workerConfig.assets?.runWorkerFirst;
 const validRunWorkerFirst =
 	runWorkerFirst === true ||
 	(Array.isArray(runWorkerFirst) &&
-		runWorkerFirst.length === 2 &&
+		runWorkerFirst.length === 3 &&
 		runWorkerFirst[0] === "/*" &&
-		runWorkerFirst[1] === "!/live.json");
+		runWorkerFirst[1] === "!/live.json" &&
+		runWorkerFirst[2] === "!/api/live");
 if (
 	htmlHandling !== "none" ||
 	notFoundHandling !== "none" ||

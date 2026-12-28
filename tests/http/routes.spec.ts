@@ -59,14 +59,6 @@ for (const surface of ["resume", "landing"])
 				}
 				return response;
 			}
-			const live = await get("/api/live");
-			expect(await live.json()).toMatchObject({
-				version,
-				surface,
-				status: "ok",
-			});
-			expect(live.headers()["cache-control"]).toBe("no-store");
-			expect(await live.text()).not.toContain("track-collect.nocoo.cloud");
 			if (!prefix) {
 				const staticLive = await get("/live.json");
 				expect(staticLive.status()).toBe(200);
@@ -77,6 +69,12 @@ for (const surface of ["resume", "landing"])
 				expect(staticLive.headers()["x-robots-tag"]).toBe("noindex");
 				expect(staticLive.headers()["x-content-type-options"]).toBe("nosniff");
 				expect(await staticLive.json()).toEqual({ status: "ok", version });
+				expect(await staticLive.text()).not.toContain(
+					"track-collect.nocoo.cloud",
+				);
+				const legacyLive = await get("/api/live");
+				expect(legacyLive.status()).toBe(301);
+				expect(legacyLive.headers().location).toBe("/live.json");
 			}
 			for (const [accept, locale] of [
 				["zh-CN", "zh"],

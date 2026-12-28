@@ -109,6 +109,7 @@ await writeFile(
 		"",
 	].join("\n"),
 );
+await writeFile(`${output}/_redirects`, "/api/live /live.json 301\n");
 await rm(`${output}/.vite`, { recursive: true });
 await rm(destination, { recursive: true, force: true });
 await rename(output, destination);

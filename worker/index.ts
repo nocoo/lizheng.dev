@@ -1,7 +1,3 @@
-import manifest from "../package.json" with { type: "json" };
-
-const { version } = manifest;
-
 import { notFoundPage } from "../packages/publishing/not-found";
 import {
 	canonicalHostRedirect,
@@ -65,16 +61,9 @@ export default {
 		)
 			return respond("Not Found", 404);
 		if (path === "/api/live") {
-			headers.set("Content-Type", "application/json; charset=utf-8");
-			return respond(
-				JSON.stringify({
-					status: "ok",
-					service: "lizheng-dev",
-					surface,
-					version,
-					deployment: env.CF_VERSION_METADATA?.id ?? "local",
-				}),
-			);
+			headers.set("Location", "/live.json");
+			headers.set("X-Robots-Tag", "noindex");
+			return respond(null, 301);
 		}
 		const metadata = metadataFile(surface, path);
 		if (metadata) {

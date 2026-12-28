@@ -132,19 +132,12 @@ server.on("request", async (request, response) => {
 		}
 		if (url.pathname === "/api/live") {
 			response
-				.writeHead(200, {
-					"Content-Type": "application/json; charset=utf-8",
+				.writeHead(301, {
+					Location: "/live.json",
 					"Cache-Control": "no-store",
+					"X-Robots-Tag": "noindex",
 				})
-				.end(
-					JSON.stringify({
-						status: "ok",
-						service: "lizheng-dev",
-						surface,
-						version: manifest.version,
-						deployment: "local-preview",
-					}),
-				);
+				.end();
 			return;
 		}
 

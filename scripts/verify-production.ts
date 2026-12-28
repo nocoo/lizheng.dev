@@ -86,28 +86,6 @@ for (const host of [
 	"lizheng.me",
 	"www.lizheng.me",
 ]) {
-	let verified = false;
-	for (let attempt = 0; attempt < 6; attempt++) {
-		try {
-			const response = await fetchCanonical(host, "/api/live");
-			const data = (await response.json()) as {
-				version: string;
-				surface: string;
-			};
-			if (
-				response.status === 200 &&
-				data.version === manifest.version &&
-				data.surface === (host.endsWith(".me") ? "landing" : "resume")
-			) {
-				verified = true;
-				break;
-			}
-		} catch {
-			/* Retry while edge propagation completes. */
-		}
-		await Bun.sleep(5000);
-	}
-	if (!verified) throw new Error(`${host} did not serve v${manifest.version}`);
 	if (!host.startsWith("www.")) {
 		let staticVerified = false;
 		for (let attempt = 0; attempt < 6; attempt++) {
@@ -141,6 +119,30 @@ for (const host of [
 			throw new Error(
 				`${host}/live.json did not serve v${manifest.version} with required headers`,
 			);
+		let retiredVerified = false;
+		for (let attempt = 0; attempt < 6; attempt++) {
+			try {
+				const response = await fetch(`https://${host}/api/live`, {
+					redirect: "manual",
+					signal: AbortSignal.timeout(10000),
+				});
+				await response.body?.cancel();
+				const location = response.headers.get("Location") ?? "";
+				if (
+					response.status === 301 &&
+					(location === "/live.json" ||
+						location === `https://${host}/live.json`)
+				) {
+					retiredVerified = true;
+					break;
+				}
+			} catch {
+				/* Retry while edge propagation completes. */
+			}
+			await Bun.sleep(5000);
+		}
+		if (!retiredVerified)
+			throw new Error(`${host}/api/live did not return 301 -> /live.json`);
 	}
 	for (const locale of ["en", "zh"])
 		for (let attempt = 0; ; attempt++) {

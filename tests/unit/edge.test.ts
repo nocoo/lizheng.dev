@@ -59,29 +59,25 @@ it("serves conventional icon paths from explicit public assets", async () => {
 	}
 });
 
-describe("versioned dual-surface edge contract", () => {
-	for (const [host, surface] of [
-		["lizheng.dev", "resume"],
-		["www.lizheng.dev", "resume"],
-		["lizheng.me", "landing"],
-		["www.lizheng.me", "landing"],
+describe("retired /api/live edge contract", () => {
+	for (const host of [
+		"lizheng.dev",
+		"www.lizheng.dev",
+		"lizheng.me",
+		"www.lizheng.me",
 	]) {
-		it(`${host}: live reports package version without fetching assets`, async () => {
+		it(`${host}: redirects /api/live with 301 without fetching assets`, async () => {
 			const { request, asset } = fixture(host);
 			const result = await request("/api/live");
-			if (host?.startsWith("www.")) {
-				expect(result.status).toBe(301);
+			expect(result.status).toBe(301);
+			if (host.startsWith("www.")) {
 				expect(result.headers.get("location")).toBe(
 					`https://${host.slice(4)}/api/live`,
 				);
 			} else {
-				expect(result.status).toBe(200);
-				expect(await result.json()).toMatchObject({
-					status: "ok",
-					version,
-					surface,
-				});
+				expect(result.headers.get("location")).toBe("/live.json");
 				expect(result.headers.get("cache-control")).toBe("no-store");
+				expect(result.headers.get("x-robots-tag")).toBe("noindex");
 			}
 			expect(asset).not.toHaveBeenCalled();
 		});
@@ -282,8 +278,12 @@ it("denies unsupported methods", async () => {
 });
 it("HEAD does not return a body", async () => {
 	const result = await fixture().request("/api/live", { method: "HEAD" });
-	expect(result.status).toBe(200);
+	expect(result.status).toBe(301);
+	expect(result.headers.get("location")).toBe("/live.json");
 	expect(await result.text()).toBe("");
+	const robots = await fixture().request("/robots.txt", { method: "HEAD" });
+	expect(robots.status).toBe(200);
+	expect(await robots.text()).toBe("");
 	const missing = await fixture().request("/missing", { method: "HEAD" });
 	expect(missing.status).toBe(404);
 	expect(missing.headers.get("content-type")).toContain("text/html");
@@ -338,20 +338,23 @@ it("does not cache missing assets forever or expose asset redirects", async () =
 		expect(result.headers.get("cache-control")).not.toContain("immutable");
 	}
 });
-it("uses isolated host mapping and deployment metadata", async () => {
+it("uses isolated host mapping and test headers", async () => {
+	const asset = vi.fn(
+		async () =>
+			new Response("landing", { headers: { "Content-Type": "text/html" } }),
+	);
 	const env = {
 		ENVIRONMENT: "test",
 		LANDING_HOST: "landing.lizheng-test.localhost",
-		CF_VERSION_METADATA: { id: "test-id" },
-	} as Env;
+		ASSETS: { fetch: asset },
+	} as unknown as Env;
 	const result = await worker.fetch(
-		new Request("http://landing.lizheng-test.localhost/api/live"),
+		new Request("http://landing.lizheng-test.localhost/en/"),
 		env,
 	);
-	expect(await result.json()).toMatchObject({
-		surface: "landing",
-		deployment: "test-id",
-	});
+	expect(result.status).toBe(200);
+	const [forwarded] = asset.mock.calls[0] as unknown as [Request];
+	expect(new URL(forwarded.url).pathname).toBe("/_sites/landing/en/index.html");
 	expect(result.headers.get("x-robots-tag")).toBe("noindex");
 	expect(result.headers.get("content-security-policy")).not.toContain(
 		"upgrade-insecure-requests",

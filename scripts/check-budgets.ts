@@ -93,6 +93,7 @@ for (const entry of await readdir(root))
 			"apple-touch-icon.png",
 			"live.json",
 			"_headers",
+			"_redirects",
 			"_sites",
 		].includes(entry)
 	)

@@ -20,7 +20,7 @@ Docs: [README](README.md) · [Index](docs/README.md) · [Arch](docs/06-architect
 - Keep approved designs, natural-color résumé-only portrait, orange mark + Space Grotesk wordmark, and legacy 301s; no obsolete code.
 - Sync 4 header links (`lizheng.me`, `lizheng.blog`, `lizheng.dev`, `hexly.ai`) with `llms.txt` & `Person.sameAs`; no footer versions.
 - Keep chrome/copyright/location/MD/`llms.txt` labels English in zh; localize substantive copy; preserve semantic HTML, a11y, SEO, no-JS.
-- Keep exact deps, frozen installs, and `package.json` SemVer for `/live.json` and `/api/live`; keep prod working until tested replacement is ready.
+- Keep exact deps, frozen installs, and `package.json` SemVer for static `/live.json` (per `system1-live`, with `/api/live` retired via `301 -> /live.json` in Static Assets `_redirects` and `runWorkerFirst: ["/*", "!/live.json", "!/api/live"]`); keep prod working until tested replacement is ready.
 - Miniflare uses fresh temp dirs + loopback hosts; no prod/dev creds in E2E; `-test` names never deploy; commits never deploy.
 - Releases: [11](docs/11-release-implementation.md) (`pipeline.yml` `D1`–`D5` on `main`/`deploy=true`); commits never deploy.
 

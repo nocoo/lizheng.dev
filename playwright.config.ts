@@ -22,7 +22,7 @@ export default defineConfig({
 	webServer: {
 		command:
 			"bun build scripts/test-server.ts --target=node --packages=external --outfile=.test-dist/test-server-l3.mjs && node .test-dist/test-server-l3.mjs l3",
-		url: "http://127.0.0.1:27046/api/live",
+		url: "http://127.0.0.1:27046/live.json",
 		reuseExistingServer: false,
 		timeout: 120000,
 		stdout: "pipe",

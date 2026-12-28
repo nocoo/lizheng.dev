@@ -51,7 +51,7 @@ test.beforeAll(async () => {
 		.poll(
 			async () => {
 				try {
-					return (await fetch("http://127.0.0.1:27046/api/live")).status;
+					return (await fetch("http://127.0.0.1:27046/live.json")).status;
 				} catch {
 					return 0;
 				}
