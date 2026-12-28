@@ -10,7 +10,7 @@ export interface IsolatedWorkerConfig {
 	assets?: {
 		htmlHandling?: string;
 		notFoundHandling?: string;
-		runWorkerFirst?: boolean;
+		runWorkerFirst?: boolean | string[];
 	};
 	env?: Record<string, { type?: string; value?: string }>;
 	[key: string]: unknown;

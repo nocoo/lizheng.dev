@@ -108,6 +108,40 @@ for (const host of [
 		await Bun.sleep(5000);
 	}
 	if (!verified) throw new Error(`${host} did not serve v${manifest.version}`);
+	if (!host.startsWith("www.")) {
+		let staticVerified = false;
+		for (let attempt = 0; attempt < 6; attempt++) {
+			try {
+				const response = await fetch(`https://${host}/live.json`, {
+					redirect: "manual",
+					signal: AbortSignal.timeout(10000),
+				});
+				const data = (await response.json()) as {
+					status: string;
+					version: string;
+				};
+				if (
+					response.status === 200 &&
+					response.headers.get("Content-Type") ===
+						"application/json; charset=utf-8" &&
+					response.headers.get("Cache-Control") === "no-store" &&
+					response.headers.get("X-Robots-Tag") === "noindex" &&
+					data.status === "ok" &&
+					data.version === manifest.version
+				) {
+					staticVerified = true;
+					break;
+				}
+			} catch {
+				/* Retry while edge propagation completes. */
+			}
+			await Bun.sleep(5000);
+		}
+		if (!staticVerified)
+			throw new Error(
+				`${host}/live.json did not serve v${manifest.version} with required headers`,
+			);
+	}
 	for (const locale of ["en", "zh"])
 		for (let attempt = 0; ; attempt++) {
 			try {

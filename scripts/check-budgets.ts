@@ -91,6 +91,8 @@ for (const entry of await readdir(root))
 			"favicon.svg",
 			"favicon.ico",
 			"apple-touch-icon.png",
+			"live.json",
+			"_headers",
 			"_sites",
 		].includes(entry)
 	)

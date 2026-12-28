@@ -67,6 +67,17 @@ for (const surface of ["resume", "landing"])
 			});
 			expect(live.headers()["cache-control"]).toBe("no-store");
 			expect(await live.text()).not.toContain("track-collect.nocoo.cloud");
+			if (!prefix) {
+				const staticLive = await get("/live.json");
+				expect(staticLive.status()).toBe(200);
+				expect(staticLive.headers()["content-type"]).toBe(
+					"application/json; charset=utf-8",
+				);
+				expect(staticLive.headers()["cache-control"]).toBe("no-store");
+				expect(staticLive.headers()["x-robots-tag"]).toBe("noindex");
+				expect(staticLive.headers()["x-content-type-options"]).toBe("nosniff");
+				expect(await staticLive.json()).toEqual({ status: "ok", version });
+			}
 			for (const [accept, locale] of [
 				["zh-CN", "zh"],
 				["en-US", "en"],

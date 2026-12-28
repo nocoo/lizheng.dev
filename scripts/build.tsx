@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { build, type Manifest } from "vite";
 
+import pkg from "../package.json" with { type: "json" };
 import { loadContent, type Surface } from "../packages/content/model";
 import { llmsDocument } from "../packages/publishing/documents";
 import { renderPage } from "../packages/publishing/render";
@@ -87,6 +88,27 @@ for (const surface of ["resume", "landing"] as Surface[]) {
 		),
 	);
 }
+await writeFile(
+	`${output}/live.json`,
+	JSON.stringify({ status: "ok", version: pkg.version }),
+);
+await writeFile(
+	`${output}/_headers`,
+	[
+		"/live.json",
+		"  Content-Type: application/json; charset=utf-8",
+		"  Cache-Control: no-store",
+		"  X-Robots-Tag: noindex",
+		"  X-Content-Type-Options: nosniff",
+		"  Strict-Transport-Security: max-age=31536000; includeSubDomains",
+		"  Referrer-Policy: strict-origin-when-cross-origin",
+		"  Permissions-Policy: camera=(), microphone=(), geolocation=()",
+		"  X-Frame-Options: DENY",
+		"  Cross-Origin-Opener-Policy: same-origin",
+		"  Cross-Origin-Resource-Policy: same-origin",
+		"",
+	].join("\n"),
+);
 await rm(`${output}/.vite`, { recursive: true });
 await rm(destination, { recursive: true, force: true });
 await rename(output, destination);

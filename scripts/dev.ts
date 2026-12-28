@@ -119,6 +119,17 @@ server.on("request", async (request, response) => {
 			response.writeHead(404).end("Not Found");
 			return;
 		}
+		if (url.pathname === "/live.json") {
+			response
+				.writeHead(200, {
+					"Content-Type": "application/json; charset=utf-8",
+					"Cache-Control": "no-store",
+					"X-Robots-Tag": "noindex",
+					"X-Content-Type-Options": "nosniff",
+				})
+				.end(JSON.stringify({ status: "ok", version: manifest.version }));
+			return;
+		}
 		if (url.pathname === "/api/live") {
 			response
 				.writeHead(200, {

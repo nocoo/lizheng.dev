@@ -68,10 +68,16 @@ const state = await mkdtemp(join(tmpdir(), "lizheng-test-"));
 const htmlHandling = workerConfig.assets?.htmlHandling;
 const notFoundHandling = workerConfig.assets?.notFoundHandling;
 const runWorkerFirst = workerConfig.assets?.runWorkerFirst;
+const validRunWorkerFirst =
+	runWorkerFirst === true ||
+	(Array.isArray(runWorkerFirst) &&
+		runWorkerFirst.length === 2 &&
+		runWorkerFirst[0] === "/*" &&
+		runWorkerFirst[1] === "!/live.json");
 if (
 	htmlHandling !== "none" ||
 	notFoundHandling !== "none" ||
-	runWorkerFirst !== true
+	!validRunWorkerFirst
 )
 	throw new Error("Unsupported test asset routing");
 const textBindings = Object.fromEntries(

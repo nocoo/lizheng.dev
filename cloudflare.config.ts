@@ -11,7 +11,7 @@ export default defineConfig((ctx) => {
 		assets: {
 			htmlHandling: "none" as const,
 			notFoundHandling: "none" as const,
-			runWorkerFirst: true,
+			runWorkerFirst: ["/*", "!/live.json"],
 		},
 	};
 
