@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.2.24] - 2026-12-28
+
+- Retire legacy `/api/live` with an HTTP `301` redirect to `/live.json` via Static Assets `_redirects` and `runWorkerFirst: ["/*", "!/live.json", "!/api/live"]` (0 Worker invocations on both `lizheng.dev` and `lizheng.me`), and update production verification and tests to assert `/live.json` (200) and `/api/live` (`301 -> /live.json`).
+
 ## [3.2.23] - 2026-12-28
 
 - Add static `/live.json` liveness endpoint with `_headers` (`no-store`, `noindex`) and narrow `runWorkerFirst` to `["/*", "!/live.json"]` so both `lizheng.dev` and `lizheng.me` serve `/live.json` directly from Cloudflare Static Assets while preserving `/api/live`.
