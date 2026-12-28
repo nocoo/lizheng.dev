@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.2.23] - 2026-12-28
+
+- Add static `/live.json` liveness endpoint with `_headers` (`no-store`, `noindex`) and narrow `runWorkerFirst` to `["/*", "!/live.json"]` so both `lizheng.dev` and `lizheng.me` serve `/live.json` directly from Cloudflare Static Assets while preserving `/api/live`.
+- Bump `nocoo/base-ci` to `v2026.29` and include routine dependency updates (`cf`, `@cloudflare/vite-plugin`, `miniflare`, `vite`, `@vitejs/plugin-react`, `@playwright/test`, `jsdom`, `marked`, `knip`) since `3.2.22`.
+
 ## [3.2.22] - 2026-12-19
 
 - Migrate toolchain to Bun `1.5.0` and bump `nocoo/base-ci` from `v2026.27` to `v2026.28`.
